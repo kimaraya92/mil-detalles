@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f52d91">
+  <meta name="description" content="MIL DETALLES — Gestión de productos personalizados, insumos y costos.">
+  <title>MIL DETALLES | Gestión del taller</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#inicio" aria-label="MIL DETALLES, inicio">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span class="brand-copy"><strong>MIL DETALLES</strong><small>Gestión del taller</small></span>
+      </a>
+
+      <div class="nav-label">MENÚ PRINCIPAL</div>
+      <nav class="main-nav" aria-label="Navegación principal">
+        <button class="nav-link active" data-section="inicio"><span class="nav-icon">⌂</span>Inicio</button>
+        <button class="nav-link" data-section="insumos"><span class="nav-icon">◇</span>Insumos</button>
+        <button class="nav-link" data-section="productos"><span class="nav-icon">✿</span>Productos</button>
+        <button class="nav-link" data-section="costos"><span class="nav-icon">▦</span>Calculadora de costos</button>
+        <button class="nav-link" data-section="catalogo"><span class="nav-icon">▧</span>Catálogo</button>
+        <button class="nav-link" data-section="pedidos"><span class="nav-icon">▤</span>Pedidos</button>
+        <button class="nav-link" data-section="informes"><span class="nav-icon">▥</span>Informes</button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="help-card">
+          <span class="help-sparkle">✧</span>
+          <strong>Tu taller, más organizado</strong>
+          <p>Controla tus materiales, crea productos y conoce cuánto ganas.</p>
+        </div>
+        <button class="nav-link settings-link" data-section="configuracion"><span class="nav-icon">⚙</span>Configuración</button>
+        <div class="profile">
+          <div class="avatar">MD</div>
+          <div><strong>MIL DETALLES</strong><small>Espacio de trabajo</small></div>
+          <span class="profile-dots">•••</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Abrir menú">☰</button>
+        <div class="breadcrumb">Mi taller <span>/</span> <strong id="breadcrumbCurrent">Inicio</strong></div>
+        <div class="topbar-actions">
+          <span class="status-dot"></span><span class="status-text">Espacio de trabajo</span>
+          <div class="top-avatar">MD</div>
+        </div>
+      </header>
+
+      <div class="page-content">
+        <section class="page-section active" id="section-inicio">
+          <div class="welcome-banner">
+            <div class="welcome-copy">
+              <span class="eyebrow">PANEL DE CONTROL</span>
+              <h1>¡Hola! Bienvenida a<br><em>MIL DETALLES</em></h1>
+              <p>Organiza tus creaciones, controla tus costos y descubre cuánto ganas con cada producto.</p>
+              <button class="button button-light" data-go="productos">＋ Crear mi primer producto</button>
+            </div>
+            <div class="welcome-art" aria-hidden="true">
+              <div class="art-circle circle-one"></div><div class="art-circle circle-two"></div>
+              <div class="gift-box"><span>✦</span></div>
+              <span class="art-star star-a">✧</span><span class="art-star star-b">✦</span>
+              <span class="art-heart">♡</span>
+            </div>
+          </div>
+
+          <div class="section-heading">
+            <div><span class="eyebrow">RESUMEN GENERAL</span><h2>Tu taller de un vistazo</h2></div>
+            <span class="date-note">Vista inicial · Datos aún no registrados</span>
+          </div>
+
+          <div class="stats-grid">
+            <article class="stat-card"><div class="stat-top"><span>Insumos registrados</span><span class="stat-icon pink">◇</span></div><strong>0</strong><small>Materiales en tu inventario</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Productos creados</span><span class="stat-icon aqua">✿</span></div><strong>0</strong><small>Productos en preparación</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Pedidos activos</span><span class="stat-icon violet">▤</span></div><strong>0</strong><small>Trabajos por entregar</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Ventas registradas</span><span class="stat-icon gold">$</span></div><strong>$0</strong><small>Acumulado de ventas</small></article>
+          </div>
+
+          <div class="content-grid">
+            <section class="panel quick-panel">
+              <div class="panel-heading"><div><span class="eyebrow">ACCESOS DIRECTOS</span><h2>¿Qué necesitas hacer?</h2></div></div>
+              <div class="quick-actions">
+                <button class="quick-action" data-go="insumos"><span class="quick-icon pink">＋</span><span><strong>Registrar insumo</strong><small>Agrega materiales y precios</small></span><b>→</b></button>
+                <button class="quick-action" data-go="productos"><span class="quick-icon aqua">✿</span><span><strong>Crear producto</strong><small>Define materiales y elaboración</small></span><b>→</b></button>
+                <button class="quick-action" data-go="costos"><span class="quick-icon violet">▦</span><span><strong>Calcular un precio</strong><small>Conoce el costo y la ganancia</small></span><b>→</b></button>
+                <button class="quick-action" data-go="catalogo"><span class="quick-icon gold">▧</span><span><strong>Ver mi catálogo</strong><small>Prepara productos para clientes</small></span><b>→</b></button>
+              </div>
+            </section>
+            <section class="panel progress-panel">
+              <span class="eyebrow">PARA COMENZAR</span><h2>Prepara tu espacio</h2>
+              <p class="panel-intro">Estos son los primeros pasos para organizar tu taller.</p>
+              <div class="setup-step"><span class="step-number">1</span><div><strong>Registra tus insumos</strong><small>Ingresa materiales, unidades y precios de compra.</small></div><button data-go="insumos" aria-label="Ir a insumos">→</button></div>
+              <div class="setup-step"><span class="step-number">2</span><div><strong>Crea tus productos</strong><small>Asocia los materiales y el tiempo de trabajo.</small></div><button data-go="productos" aria-label="Ir a productos">→</button></div>
+              <div class="setup-step"><span class="step-number">3</span><div><strong>Calcula tus precios</strong><small>Define un precio rentable para cada creación.</small></div><button data-go="costos" aria-label="Ir a costos">→</button></div>
+            </section>
+          </div>
+          <footer class="page-footer">MIL DETALLES <span>·</span> Regalos y creaciones personalizadas <span>·</span> Por Kim</footer>
+        </section>
+
+        <section class="page-section placeholder-section" id="section-insumos"><div class="module-header"><span class="module-icon pink">◇</span><div><span class="eyebrow">GESTIÓN DE MATERIALES</span><h1>Insumos</h1><p>Registra y controla los materiales que utilizas en tus creaciones.</p></div></div><div class="empty-state"><span>◇</span><h2>Tu lista de insumos comenzará aquí</h2><p>En el siguiente paso construiremos el formulario para registrar materiales, unidades de compra, cantidades, precios y proveedores.</p><button class="button button-primary" disabled>Formulario en preparación</button></div></section>
+        <section class="page-section placeholder-section" id="section-productos"><div class="module-header"><span class="module-icon aqua">✿</span><div><span class="eyebrow">TUS CREACIONES</span><h1>Productos</h1><p>Construye la ficha de cada producto con sus materiales y tiempos de elaboración.</p></div></div><div class="empty-state"><span>✿</span><h2>Diseñemos tu ficha de producto</h2><p>Próximamente podrás asociar insumos, cantidades, procesos y fotografías.</p><button class="button button-primary" disabled>Módulo en preparación</button></div></section>
+        <section class="page-section placeholder-section" id="section-costos"><div class="module-header"><span class="module-icon violet">▦</span><div><span class="eyebrow">PRECIO Y RENTABILIDAD</span><h1>Calculadora de costos</h1><p>Calcula cuánto cuesta producir y cuánto deberías cobrar.</p></div></div><div class="empty-state"><span>▦</span><h2>Precios calculados con claridad</h2><p>Incorporaremos materiales, mano de obra, gastos indirectos, margen y utilidad.</p><button class="button button-primary" disabled>Calculadora en preparación</button></div></section>
+        <section class="page-section placeholder-section" id="section-catalogo"><div class="module-header"><span class="module-icon gold">▧</span><div><span class="eyebrow">VITRINA PARA TUS CLIENTES</span><h1>Catálogo</h1><p>Prepara una presentación atractiva de tus productos y precios de venta.</p></div></div><div class="empty-state"><span>▧</span><h2>Tu catálogo de creaciones</h2><p>Podrás mostrar fotografías, descripciones y precios sin exponer tus costos internos.</p><button class="button button-primary" disabled>Catálogo en preparación</button></div></section>
+        <section class="page-section placeholder-section" id="section-pedidos"><div class="module-header"><span class="module-icon pink">▤</span><div><span class="eyebrow">ORGANIZACIÓN DEL TRABAJO</span><h1>Pedidos</h1><p>Organiza encargos, fechas de entrega y estados de producción.</p></div></div><div class="empty-state"><span>▤</span><h2>Ordenemos tus pedidos</h2><p>Este módulo se incorporará después de construir el catálogo y los productos.</p><button class="button button-primary" disabled>Pedidos en preparación</button></div></section>
+        <section class="page-section placeholder-section" id="section-informes"><div class="module-header"><span class="module-icon aqua">▥</span><div><span class="eyebrow">RESULTADOS DEL NEGOCIO</span><h1>Informes</h1><p>Revisa costos, ventas y rentabilidad de tu emprendimiento.</p></div></div><div class="empty-state"><span>▥</span><h2>Información para tomar decisiones</h2><p>Los informes se habilitarán cuando tengamos registros reales de productos y ventas.</p><button class="button button-primary" disabled>Informes en preparación</button></div></section>
+        <section class="page-section placeholder-section" id="section-configuracion"><div class="module-header"><span class="module-icon violet">⚙</span><div><span class="eyebrow">PERSONALIZA TU ESPACIO</span><h1>Configuración</h1><p>Preferencias generales de MIL DETALLES.</p></div></div><div class="empty-state"><span>⚙</span><h2>Configuración del taller</h2><p>Más adelante podrás definir moneda, datos del negocio y preferencias de trabajo.</p></div></section>
+      </div>
+    </main>
+  </div>
+  <div class="sidebar-scrim" id="sidebarScrim"></div>
+  <script src="js/app.js"></script>
+</body>
+</html>
