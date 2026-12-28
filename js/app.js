@@ -201,6 +201,10 @@
   const laborRateInput=document.getElementById("laborRate");
   const overheadRateInput=document.getElementById("overheadRate");
   const profitRateInput=document.getElementById("profitRate");
+  const savedCostDefaults=(()=>{try{return JSON.parse(localStorage.getItem("milDetalles.configuracion.v1")||"{}");}catch{return {};}})();
+  if(savedCostDefaults.laborRate!=null)laborRateInput.value=savedCostDefaults.laborRate;
+  if(savedCostDefaults.overhead!=null)overheadRateInput.value=savedCostDefaults.overhead;
+  if(savedCostDefaults.profit!=null)profitRateInput.value=savedCostDefaults.profit;
   const priceMethodSelect=document.getElementById("priceMethod");
   const methodHelp=document.getElementById("methodHelp");
   const savePriceButton=document.getElementById("saveCalculatedPrice");
@@ -449,7 +453,8 @@
     const disclaimer=isReceipt?"Este documento confirma los datos del encargo registrados por MIL DETALLES. No constituye comprobante de pago ni documento tributario.":"Documento informativo de venta y pago. No es una boleta electrónica ni reemplaza un documento tributario autorizado por el SII.";
     const styles="*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#392740;margin:0;background:#f5f1f5;padding:28px}.sheet{max-width:720px;margin:0 auto;background:#fff;padding:42px;border:1px solid #eee4ec;border-radius:12px}.brand{display:flex;align-items:center;gap:18px;border-bottom:2px solid #f6d8e8;padding-bottom:20px}.brand img{width:104px;height:104px;object-fit:contain}.brand h1{font-family:Georgia,serif;font-size:25px;color:#b52c7b;margin:0 0 5px}.brand p{font-size:10px;letter-spacing:1px;margin:0;color:#766a7c}.doc-title{display:flex;justify-content:space-between;gap:15px;align-items:flex-start;margin:26px 0}.doc-title h2{font-size:20px;margin:0}.folio{font-size:11px;color:#8c7d91;text-align:right}.client{background:#fff6fa;padding:15px 17px;border-radius:9px;margin-bottom:20px;font-size:12px;line-height:1.8}.client p{margin:0}table{width:100%;border-collapse:collapse;margin:15px 0}td{padding:12px 9px;border-bottom:1px solid #eee8ef;font-size:12px}td:last-child{text-align:right;font-weight:600}.amounts{width:min(100%,360px);margin:18px 0 18px auto}.amount-line{display:flex;justify-content:space-between;padding:8px 0;font-size:12px;border-bottom:1px solid #eee8ef}.amount-line.balance{font-weight:700;color:#b52c7b;font-size:14px;border-top:2px solid #eaddea}.notes{margin:22px 0;padding:14px;background:#f8f5f9;border-radius:8px;font-size:12px;line-height:1.6}.notes p{margin:6px 0 0;white-space:pre-wrap}.meta{font-size:11px;line-height:1.8;color:#6e6274}.disclaimer{border-top:1px solid #eee8ef;padding-top:14px;margin-top:30px;font-size:9px;line-height:1.5;color:#95899a;text-align:center}.signature{margin-top:32px;text-align:center;font-family:Georgia,serif;font-style:italic;color:#a64c83}.actions{max-width:720px;margin:14px auto;display:flex;justify-content:flex-end;gap:8px}.actions button{border:0;border-radius:8px;padding:10px 15px;background:#f52d91;color:#fff;font-weight:600;cursor:pointer}.actions button.secondary{background:#eae3ed;color:#57495d}@media print{body{background:#fff;padding:0}.sheet{border:0;border-radius:0;padding:12mm;max-width:none}.actions{display:none}}@page{size:A4;margin:12mm}";
     const doc="<!DOCTYPE html><html lang=\"es\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>"+title+" - MIL DETALLES</title><style>"+styles+"</style></head><body><main class=\"sheet\">"+
-      "<header class=\"brand\"><img src=\"logo%20mil%20detalles.png\" alt=\"Logo MIL DETALLES\"><div><h1>MIL DETALLES</h1><p>REGALOS Y CREACIONES PERSONALIZADAS</p><p style=\"margin-top:8px\">Por Kim</p></div></header>"+
+      "<header class=\"brand\"><img src=\"logo%20mil%20detalles.png\" alt=\"Logo MIL DETALLES\"><div><h1>"+safe(readSettings().businessName||"MIL DETALLES")+"</h1><p>"+safe(readSettings().descriptor||"REGALOS Y CREACIONES PERSONALIZADAS")+"</p><p style=\"margin-top:8px\">"+safe(readSettings().owner||"Por Kim")+"</p></div></header>"+
+      "<section class=\"meta\">"+[readSettings().phone,readSettings().email,readSettings().instagram,readSettings().address].filter(Boolean).map(safe).join(" · ")+"</section>"+
       "<div class=\"doc-title\"><h2>"+title+"</h2><div class=\"folio\">Folio de pedido: "+folio+(isReceipt?"":"<br>N.º de boleta: "+receiptNumber)+"<br>Fecha: "+date+"</div></div>"+
       "<section class=\"client\"><p><b>Cliente:</b> "+safe(order.customer)+"</p>"+contact+"<p><b>Fecha de entrega:</b> "+due+"</p><p><b>Estado:</b> "+safe(order.status)+"</p></section>"+
       "<table><thead><tr><td><b>Detalle</b></td><td><b>Información</b></td></tr></thead><tbody>"+details+"</tbody></table>"+
@@ -543,6 +548,26 @@
   [reportStart,reportEnd].forEach(input=>input.addEventListener("change",renderReports));
   document.getElementById("printReports").addEventListener("click",()=>window.print());
   renderReports();
+
+  // Configuración general del negocio y valores predeterminados
+  const SETTINGS_KEY="milDetalles.configuracion.v1";
+  const defaultSettings={businessName:"MIL DETALLES",descriptor:"REGALOS Y CREACIONES PERSONALIZADAS",owner:"Por Kim",phone:"",email:"",instagram:"",address:"",laborRate:0,overhead:0,profit:30};
+  function readSettings(){try{return {...defaultSettings,...JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}")};}catch{return {...defaultSettings};}}
+  function saveSettings(values){localStorage.setItem(SETTINGS_KEY,JSON.stringify({...readSettings(),...values}));}
+  const settings=readSettings();
+  const settingsFields={settingBusinessName:"businessName",settingDescriptor:"descriptor",settingOwner:"owner",settingPhone:"phone",settingEmail:"email",settingInstagram:"instagram",settingAddress:"address",settingLaborRate:"laborRate",settingOverhead:"overhead",settingProfit:"profit"};
+  Object.entries(settingsFields).forEach(([id,key])=>{const field=document.getElementById(id);if(field)field.value=settings[key]??"";});
+  document.getElementById("settingsForm").addEventListener("submit",event=>{
+    event.preventDefault();const values={};
+    ["settingBusinessName","settingDescriptor","settingOwner","settingPhone","settingEmail","settingInstagram","settingAddress"].forEach(id=>{values[settingsFields[id]]=document.getElementById(id).value.trim();});
+    saveSettings(values);const status=document.getElementById("settingsSaved");status.textContent="Datos guardados correctamente.";setTimeout(()=>status.textContent="",2500);
+  });
+  document.getElementById("costSettingsForm").addEventListener("submit",event=>{
+    event.preventDefault();
+    const values={laborRate:Math.max(0,Number(document.getElementById("settingLaborRate").value)||0),overhead:Math.max(0,Math.min(500,Number(document.getElementById("settingOverhead").value)||0)),profit:Math.max(0,Math.min(95,Number(document.getElementById("settingProfit").value)||0))};
+    saveSettings(values);laborRateInput.value=values.laborRate;overheadRateInput.value=values.overhead;profitRateInput.value=values.profit;updateCostCalculation();
+    const status=document.getElementById("costSettingsSaved");status.textContent="Preferencias guardadas y aplicadas a la calculadora.";setTimeout(()=>status.textContent="",3000);
+  });
 
   const initial = window.location.hash.replace("#","");
   showSection(labels[initial] ? initial : "inicio");
