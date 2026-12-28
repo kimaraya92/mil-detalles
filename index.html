@@ -213,7 +213,23 @@
             <p class="storage-note">El cálculo se realiza por una unidad. Puedes cambiar los porcentajes y comparar resultados antes de guardar el precio.</p>
           </div>
         </section>
-        <section class="page-section placeholder-section" id="section-catalogo"><div class="module-header"><span class="module-icon gold">▧</span><div><span class="eyebrow">VITRINA PARA TUS CLIENTES</span><h1>Catálogo</h1><p>Prepara una presentación atractiva de tus productos y precios de venta.</p></div></div><div class="empty-state"><span>▧</span><h2>Tu catálogo de creaciones</h2><p>Podrás mostrar fotografías, descripciones y precios sin exponer tus costos internos.</p><button class="button button-primary" disabled>Catálogo en preparación</button></div></section>
+        <section class="page-section placeholder-section" id="section-catalogo">
+          <div class="module-header"><span class="module-icon gold">▧</span><div><span class="eyebrow">VITRINA PARA TUS CLIENTES</span><h1>Catálogo</h1><p>Elige qué productos mostrar, agrega fotografías y prepara la información que verán tus clientes.</p></div></div>
+          <div class="inventory-summary catalog-summary">
+            <article class="inventory-mini"><span>Productos creados</span><strong id="catalogTotal">0</strong></article>
+            <article class="inventory-mini"><span>Visibles en catálogo</span><strong id="catalogVisible">0</strong></article>
+            <article class="inventory-mini"><span>Con fotografía</span><strong id="catalogPhotos">0</strong></article>
+          </div>
+          <div class="panel catalog-manager">
+            <div class="list-heading"><div><span class="eyebrow">ADMINISTRACIÓN</span><h2>Mis productos</h2><p class="catalog-intro">Los costos, proveedores y materiales internos nunca se muestran en esta vitrina.</p></div><input id="catalogSearch" class="search-input" type="search" placeholder="Buscar producto..."></div>
+            <div id="catalogProducts" class="catalog-product-list"><div class="catalog-empty">Todavía no tienes productos. Primero crea una ficha en el módulo Productos.</div></div>
+            <p class="storage-note">Las fotografías y preferencias se guardan en este navegador. Para compartir un catálogo mediante un enlace público será necesario publicar la aplicación y habilitar almacenamiento en línea.</p>
+          </div>
+          <div class="panel catalog-preview-panel">
+            <div class="panel-heading"><div><span class="eyebrow">VISTA DE CLIENTE</span><h2>Así se verá tu catálogo</h2></div><span class="result-tag">Vista previa</span></div>
+            <div id="catalogPreview" class="catalog-preview-grid"><p class="catalog-empty">Activa al menos un producto para verlo aquí.</p></div>
+          </div>
+        </section>
         <section class="page-section placeholder-section" id="section-pedidos"><div class="module-header"><span class="module-icon pink">▤</span><div><span class="eyebrow">ORGANIZACIÓN DEL TRABAJO</span><h1>Pedidos</h1><p>Organiza encargos, fechas de entrega y estados de producción.</p></div></div><div class="empty-state"><span>▤</span><h2>Ordenemos tus pedidos</h2><p>Este módulo se incorporará después de construir el catálogo y los productos.</p><button class="button button-primary" disabled>Pedidos en preparación</button></div></section>
         <section class="page-section placeholder-section" id="section-informes"><div class="module-header"><span class="module-icon aqua">▥</span><div><span class="eyebrow">RESULTADOS DEL NEGOCIO</span><h1>Informes</h1><p>Revisa costos, ventas y rentabilidad de tu emprendimiento.</p></div></div><div class="empty-state"><span>▥</span><h2>Información para tomar decisiones</h2><p>Los informes se habilitarán cuando tengamos registros reales de productos y ventas.</p><button class="button button-primary" disabled>Informes en preparación</button></div></section>
         <section class="page-section placeholder-section" id="section-configuracion"><div class="module-header"><span class="module-icon violet">⚙</span><div><span class="eyebrow">PERSONALIZA TU ESPACIO</span><h1>Configuración</h1><p>Preferencias generales de MIL DETALLES.</p></div></div><div class="empty-state"><span>⚙</span><h2>Configuración del taller</h2><p>Más adelante podrás definir moneda, datos del negocio y preferencias de trabajo.</p></div></section>
