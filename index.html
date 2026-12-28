@@ -230,7 +230,37 @@
             <div id="catalogPreview" class="catalog-preview-grid"><p class="catalog-empty">Activa al menos un producto para verlo aquí.</p></div>
           </div>
         </section>
-        <section class="page-section placeholder-section" id="section-pedidos"><div class="module-header"><span class="module-icon pink">▤</span><div><span class="eyebrow">ORGANIZACIÓN DEL TRABAJO</span><h1>Pedidos</h1><p>Organiza encargos, fechas de entrega y estados de producción.</p></div></div><div class="empty-state"><span>▤</span><h2>Ordenemos tus pedidos</h2><p>Este módulo se incorporará después de construir el catálogo y los productos.</p><button class="button button-primary" disabled>Pedidos en preparación</button></div></section>
+        <section class="page-section placeholder-section" id="section-pedidos">
+          <div class="module-header"><span class="module-icon pink">▤</span><div><span class="eyebrow">ORGANIZACIÓN DEL TRABAJO</span><h1>Pedidos</h1><p>Registra encargos, controla abonos y mantén a la vista las fechas de entrega.</p></div></div>
+          <div class="inventory-summary orders-summary">
+            <article class="inventory-mini"><span>Pedidos registrados</span><strong id="orderCount">0</strong></article>
+            <article class="inventory-mini"><span>En preparación</span><strong id="orderInProgress">0</strong></article>
+            <article class="inventory-mini"><span>Por cobrar</span><strong id="orderBalance">$0</strong></article>
+          </div>
+          <div class="panel order-form-panel">
+            <div class="panel-heading"><div><span class="eyebrow">NUEVO ENCARGO</span><h2>Registrar un pedido</h2></div><span class="form-required">* Campos obligatorios</span></div>
+            <form id="orderForm" class="order-form">
+              <label>Nombre del cliente *<input id="orderCustomer" required maxlength="90" placeholder="Nombre y apellido"></label>
+              <label>Teléfono o contacto<input id="orderContact" maxlength="50" placeholder="Teléfono, WhatsApp o correo"></label>
+              <label>Producto del catálogo<select id="orderProduct"><option value="">Pedido personalizado / otro</option></select></label>
+              <label>Nombre del encargo *<input id="orderName" required maxlength="100" placeholder="Ej. Agenda personalizada"></label>
+              <label>Cantidad *<input id="orderQuantity" type="number" min="1" step="1" value="1" required></label>
+              <label>Precio por unidad (CLP) *<input id="orderUnitPrice" type="number" min="0" step="1" value="0" required></label>
+              <label>Fecha de ingreso<input id="orderDate" type="date"></label>
+              <label>Fecha de entrega<input id="orderDueDate" type="date"></label>
+              <label>Abono recibido (CLP)<input id="orderAdvance" type="number" min="0" step="1" value="0"></label>
+              <label>Estado del pedido<select id="orderStatus"><option value="Pendiente">Pendiente</option><option value="En preparación">En preparación</option><option value="Listo para entregar">Listo para entregar</option><option value="Entregado">Entregado</option><option value="Cancelado">Cancelado</option></select></label>
+              <label class="full-field">Detalles del pedido<textarea id="orderNotes" rows="2" maxlength="350" placeholder="Colores, nombres, medidas, personalización y otros detalles."></textarea></label>
+              <div class="order-total-preview full-field"><div><span>Total del pedido</span><strong id="orderTotalPreview">$0</strong></div><div><span>Saldo pendiente</span><strong id="orderBalancePreview">$0</strong></div></div>
+              <div class="form-actions full-field"><button class="button button-primary" type="submit">＋ Guardar pedido</button><button class="button button-quiet" type="reset">Limpiar</button></div>
+            </form>
+          </div>
+          <div class="panel order-list-panel">
+            <div class="list-heading"><div><span class="eyebrow">SEGUIMIENTO</span><h2>Mis pedidos</h2></div><div class="order-filters"><input id="orderSearch" class="search-input" type="search" placeholder="Buscar cliente o pedido..."><select id="orderStatusFilter" class="search-input"><option value="">Todos los estados</option><option>Pendiente</option><option>En preparación</option><option>Listo para entregar</option><option>Entregado</option><option>Cancelado</option></select></div></div>
+            <div class="table-wrap"><table class="supply-table orders-table"><thead><tr><th>Pedido / Cliente</th><th>Entrega</th><th>Total</th><th>Abono</th><th>Saldo</th><th>Estado</th><th></th></tr></thead><tbody id="orderTableBody"><tr><td colspan="7" class="table-empty">Aún no has registrado pedidos.</td></tr></tbody></table></div>
+            <p class="storage-note">Los pedidos se guardan en este navegador y dispositivo. No se envían notificaciones ni se sincronizan con otros equipos.</p>
+          </div>
+        </section>
         <section class="page-section placeholder-section" id="section-informes"><div class="module-header"><span class="module-icon aqua">▥</span><div><span class="eyebrow">RESULTADOS DEL NEGOCIO</span><h1>Informes</h1><p>Revisa costos, ventas y rentabilidad de tu emprendimiento.</p></div></div><div class="empty-state"><span>▥</span><h2>Información para tomar decisiones</h2><p>Los informes se habilitarán cuando tengamos registros reales de productos y ventas.</p><button class="button button-primary" disabled>Informes en preparación</button></div></section>
         <section class="page-section placeholder-section" id="section-configuracion"><div class="module-header"><span class="module-icon violet">⚙</span><div><span class="eyebrow">PERSONALIZA TU ESPACIO</span><h1>Configuración</h1><p>Preferencias generales de MIL DETALLES.</p></div></div><div class="empty-state"><span>⚙</span><h2>Configuración del taller</h2><p>Más adelante podrás definir moneda, datos del negocio y preferencias de trabajo.</p></div></section>
       </div>
