@@ -615,7 +615,7 @@
   const driveTokenInput=document.getElementById("driveBackupToken");
   const saveDriveButton=document.getElementById("saveDriveConnection");
   const sendDriveButton=document.getElementById("sendDriveBackup");
-  driveUrlInput.value=localStorage.getItem(DRIVE_URL_KEY)||"";
+  driveUrlInput.value=localStorage.getItem(DRIVE_URL_KEY)||"https://script.google.com/macros/s/AKfycbwrof9QTKJO5gsZSFd-OWSqE1cdzXOBr1Kzf42trwS0yu40uXtAAZBkvCuqeEX-ebBTIg/exec";
   driveTokenInput.value=localStorage.getItem(DRIVE_TOKEN_KEY)||"";
   saveDriveButton.addEventListener("click",()=>{
     const url=driveUrlInput.value.trim(),token=driveTokenInput.value.trim();
