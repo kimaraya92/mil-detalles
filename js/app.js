@@ -438,6 +438,59 @@
   orderStatusFilter.addEventListener("change",renderOrders);
   refreshOrderProducts();updateOrderPreview();renderOrders();
 
+
+  // Informes: resumen de pedidos por fecha de ingreso
+  const reportStart=document.getElementById("reportStart");
+  const reportEnd=document.getElementById("reportEnd");
+  const reportMoney=value=>productMoney(Number(value)||0);
+  function renderReports(){
+    const allOrders=(()=>{try{const data=JSON.parse(localStorage.getItem(ORDER_KEY)||"[]");return Array.isArray(data)?data:[];}catch{return [];}})();
+    const start=reportStart.value,end=reportEnd.value;
+    const filtered=allOrders.filter(order=>{
+      const date=order.orderDate||String(order.createdAt||"").slice(0,10);
+      return (!start||date>=start)&&(!end||date<=end);
+    });
+    const delivered=filtered.filter(order=>order.status==="Entregado");
+    const active=filtered.filter(order=>!["Entregado","Cancelado"].includes(order.status));
+    const sum=(list,key)=>list.reduce((total,item)=>total+Number(item[key]||0),0);
+    document.getElementById("reportOrders").textContent=filtered.length;
+    document.getElementById("reportOrdersNote").textContent=allOrders.length+" pedido(s) registrados en total";
+    document.getElementById("reportSales").textContent=reportMoney(sum(delivered,"total"));
+    document.getElementById("reportAdvances").textContent=reportMoney(sum(filtered,"advance"));
+    document.getElementById("reportPending").textContent=reportMoney(sum(active,"balance"));
+    const statusNames=["Pendiente","En preparación","Listo para entregar","Entregado","Cancelado"];
+    const statusBox=document.getElementById("reportStatuses");statusBox.innerHTML="";
+    statusNames.forEach(name=>{
+      const count=filtered.filter(order=>order.status===name).length;
+      const row=document.createElement("div");row.className="report-status-row";
+      const label=document.createElement("span");label.textContent=name;
+      const value=document.createElement("strong");value.textContent=count;
+      const track=document.createElement("div");track.className="report-track";
+      const fill=document.createElement("span");fill.style.width=(filtered.length?count/filtered.length*100:0)+"%";track.appendChild(fill);
+      row.append(label,value,track);statusBox.appendChild(row);
+    });
+    const productBox=document.getElementById("reportProducts");productBox.innerHTML="";
+    if(!products.length){const empty=document.createElement("p");empty.className="catalog-empty";empty.textContent="Aún no hay productos registrados.";productBox.appendChild(empty);}
+    else products.forEach(product=>{
+      const row=document.createElement("div");row.className="report-product-row";
+      const label=document.createElement("span");label.textContent=product.name;
+      const value=document.createElement("strong");value.textContent=reportMoney(product.salePrice);
+      const note=document.createElement("small");note.textContent=product.category||"Sin categoría";
+      row.append(label,value,note);productBox.appendChild(row);
+    });
+    const body=document.getElementById("reportTableBody");body.innerHTML="";
+    if(!filtered.length){const row=document.createElement("tr"),cell=document.createElement("td");cell.colSpan=7;cell.className="table-empty";cell.textContent="No hay pedidos en el período seleccionado.";row.appendChild(cell);body.appendChild(row);}
+    else filtered.slice().sort((a,b)=>(b.orderDate||"").localeCompare(a.orderDate||"")).forEach(order=>{
+      const row=document.createElement("tr");
+      [order.orderDate?new Date(order.orderDate+"T12:00:00").toLocaleDateString("es-CL"):"—",order.customer,order.name,order.status,reportMoney(order.total),reportMoney(order.advance),reportMoney(order.balance)].forEach(value=>{const cell=document.createElement("td");cell.textContent=value||"—";row.appendChild(cell);});
+      body.appendChild(row);
+    });
+  }
+  document.getElementById("refreshReports").addEventListener("click",renderReports);
+  [reportStart,reportEnd].forEach(input=>input.addEventListener("change",renderReports));
+  document.getElementById("printReports").addEventListener("click",()=>window.print());
+  renderReports();
+
   const initial = window.location.hash.replace("#","");
   showSection(labels[initial] ? initial : "inicio");
   renderSupplies(); updatePreview();
