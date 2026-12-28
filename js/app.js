@@ -273,6 +273,87 @@
   });
   refreshCostProducts();
 
+
+  // Catálogo: presentación de productos sin mostrar información interna
+  const catalogSearch=document.getElementById("catalogSearch");
+  const catalogList=document.getElementById("catalogProducts");
+  const catalogPreview=document.getElementById("catalogPreview");
+  function saveCatalogProducts(){localStorage.setItem(PRODUCT_KEY,JSON.stringify(products));}
+  function catalogText(value){return escapeHtml(value||"");}
+  function renderCatalog(){
+    const term=(catalogSearch.value||"").trim().toLocaleLowerCase("es-CL");
+    const filtered=products.filter(item=>[item.name,item.category,item.description,item.catalogDescription].join(" ").toLocaleLowerCase("es-CL").includes(term));
+    catalogList.innerHTML="";
+    if(!filtered.length){
+      const empty=document.createElement("div");empty.className="catalog-empty";
+      empty.textContent=products.length?"No hay productos que coincidan con tu búsqueda.":"Todavía no tienes productos. Primero crea una ficha en el módulo Productos.";
+      catalogList.appendChild(empty);
+    } else filtered.forEach(product=>{
+      const item=document.createElement("article");item.className="catalog-item";
+      const thumb=document.createElement("div");thumb.className="catalog-thumb";
+      if(product.catalogImage){const img=document.createElement("img");img.src=product.catalogImage;img.alt=product.name;thumb.appendChild(img);}else thumb.textContent="✿";
+      const info=document.createElement("div");info.className="catalog-item-info";
+      const name=document.createElement("strong");name.textContent=product.name;
+      const category=document.createElement("small");category.textContent=product.category||"Sin categoría";
+      const desc=document.createElement("p");desc.textContent=product.catalogDescription||product.description||"Agrega una descripción pensada para tus clientes.";
+      const price=document.createElement("small");price.className="catalog-price";price.textContent=Number(product.salePrice)>0?productMoney(product.salePrice):"Precio pendiente";
+      info.append(name,category,desc,price);
+      const actions=document.createElement("div");actions.className="catalog-item-actions";
+      const status=document.createElement("span");status.className=product.catalogVisible?"catalog-visible-tag":"catalog-hidden-tag";status.textContent=product.catalogVisible?"Visible":"Oculto";
+      const controls=document.createElement("div");controls.className="catalog-action-row";
+      const photoLabel=document.createElement("label");photoLabel.textContent=product.catalogImage?"Cambiar foto":"Agregar foto";
+      const photoInput=document.createElement("input");photoInput.type="file";photoInput.accept="image/*";
+      photoInput.addEventListener("change",()=>handleCatalogPhoto(product.id,photoInput.files[0]));
+      photoLabel.appendChild(photoInput);
+      const descButton=document.createElement("button");descButton.type="button";descButton.textContent="Editar descripción";
+      descButton.addEventListener("click",()=>{const next=prompt("Descripción para tus clientes:",product.catalogDescription||product.description||"");if(next===null)return;product.catalogDescription=next.trim();saveCatalogProducts();renderCatalog();});
+      const toggle=document.createElement("button");toggle.type="button";toggle.className="catalog-toggle";toggle.textContent=product.catalogVisible?"Ocultar":"Mostrar en catálogo";
+      toggle.addEventListener("click",()=>{product.catalogVisible=!product.catalogVisible;saveCatalogProducts();renderCatalog();});
+      controls.append(photoLabel,descButton,toggle);actions.append(status,controls);
+      item.append(thumb,info,actions);catalogList.appendChild(item);
+    });
+    const visible=products.filter(item=>item.catalogVisible);
+    document.getElementById("catalogTotal").textContent=products.length;
+    document.getElementById("catalogVisible").textContent=visible.length;
+    document.getElementById("catalogPhotos").textContent=products.filter(item=>item.catalogImage).length;
+    catalogPreview.innerHTML="";
+    if(!visible.length){const empty=document.createElement("p");empty.className="catalog-empty";empty.textContent="Activa al menos un producto para verlo aquí.";catalogPreview.appendChild(empty);}
+    visible.forEach(product=>{
+      const card=document.createElement("article");card.className="catalog-client-card";
+      const media=document.createElement("div");media.className="catalog-client-image";
+      if(product.catalogImage){const img=document.createElement("img");img.src=product.catalogImage;img.alt=product.name;media.appendChild(img);}else media.textContent="✿";
+      const copy=document.createElement("div");copy.className="catalog-client-copy";
+      const category=document.createElement("span");category.textContent=product.category||"";
+      const title=document.createElement("h3");title.textContent=product.name;
+      const description=document.createElement("p");description.textContent=product.catalogDescription||product.description||"";
+      const price=document.createElement("strong");price.textContent=Number(product.salePrice)>0?productMoney(product.salePrice):"Consultar precio";
+      copy.append(category,title,description,price);card.append(media,copy);catalogPreview.appendChild(card);
+    });
+  }
+  function handleCatalogPhoto(productId,file){
+    if(!file)return;
+    if(!file.type.startsWith("image/")){alert("Selecciona un archivo de imagen.");return;}
+    const reader=new FileReader();
+    reader.onload=()=>{
+      const image=new Image();
+      image.onload=()=>{
+        const scale=Math.min(1,800/Math.max(image.width,image.height));
+        const canvas=document.createElement("canvas");
+        canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));
+        canvas.getContext("2d").drawImage(image,0,0,canvas.width,canvas.height);
+        const product=products.find(item=>item.id===productId);if(!product)return;
+        product.catalogImage=canvas.toDataURL("image/jpeg",0.78);
+        try{saveCatalogProducts();renderCatalog();}
+        catch(error){alert("La fotografía es demasiado pesada para guardarla en este navegador. Prueba con una imagen más pequeña.");}
+      };
+      image.onerror=()=>alert("No se pudo abrir esa imagen.");
+      image.src=reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+  catalogSearch.addEventListener("input",renderCatalog);
+  renderCatalog();
+
   const initial = window.location.hash.replace("#","");
   showSection(labels[initial] ? initial : "inicio");
   renderSupplies(); updatePreview();
