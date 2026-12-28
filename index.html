@@ -286,7 +286,35 @@
             <p class="storage-note">Los informes se calculan con los pedidos guardados en este navegador. No equivalen a un registro contable ni incluyen costos reales o utilidad neta. Las ventas se consideran según la fecha de ingreso del pedido.</p>
           </div>
         </section>
-        <section class="page-section placeholder-section" id="section-configuracion"><div class="module-header"><span class="module-icon violet">⚙</span><div><span class="eyebrow">PERSONALIZA TU ESPACIO</span><h1>Configuración</h1><p>Preferencias generales de MIL DETALLES.</p></div></div><div class="empty-state"><span>⚙</span><h2>Configuración del taller</h2><p>Más adelante podrás definir moneda, datos del negocio y preferencias de trabajo.</p></div></section>
+        <section class="page-section" id="section-configuracion">
+        <div class="module-header"><span class="module-icon violet">⚙</span><div><span class="eyebrow">PERSONALIZA TU ESPACIO</span><h1>Configuración</h1><p>Datos comerciales y valores predeterminados para trabajar en MIL DETALLES.</p></div></div>
+        <div class="settings-grid">
+          <article class="panel settings-panel">
+            <div class="panel-heading"><div><h2>Datos del negocio</h2><p>Estos datos podrán aparecer en tus comprobantes y boletas informativas.</p></div></div>
+            <form id="settingsForm" class="settings-form">
+              <label>Nombre del negocio<input id="settingBusinessName" type="text" maxlength="70" placeholder="MIL DETALLES"></label>
+              <label>Descriptor o actividad<input id="settingDescriptor" type="text" maxlength="100" placeholder="REGALOS Y CREACIONES PERSONALIZADAS"></label>
+              <label>Nombre de contacto<input id="settingOwner" type="text" maxlength="70" placeholder="Por Kim"></label>
+              <label>Teléfono / WhatsApp<input id="settingPhone" type="tel" maxlength="30" placeholder="+56 9 ..."></label>
+              <label>Correo electrónico<input id="settingEmail" type="email" maxlength="100" placeholder="tucorreo@..."></label>
+              <label>Instagram<input id="settingInstagram" type="text" maxlength="60" placeholder="@mildetalles"></label>
+              <label class="settings-wide">Dirección o ciudad<input id="settingAddress" type="text" maxlength="120" placeholder="Punta Arenas, Chile"></label>
+              <div class="settings-actions"><button class="primary-button" type="submit">Guardar datos del negocio</button><span id="settingsSaved" role="status"></span></div>
+            </form>
+          </article>
+          <article class="panel settings-panel">
+            <div class="panel-heading"><div><h2>Preferencias de costos</h2><p>Valores iniciales que utilizará la calculadora. Puedes modificarlos en cada cálculo.</p></div></div>
+            <form id="costSettingsForm" class="settings-form">
+              <label>Moneda<select id="settingCurrency" disabled><option value="CLP">Peso chileno (CLP)</option></select><small>La aplicación trabaja actualmente en pesos chilenos.</small></label>
+              <label>Valor de una hora de trabajo (CLP)<input id="settingLaborRate" type="number" min="0" step="100" placeholder="0"></label>
+              <label>Gastos indirectos predeterminados (%)<input id="settingOverhead" type="number" min="0" max="500" step="1" placeholder="0"></label>
+              <label>Ganancia predeterminada (%)<input id="settingProfit" type="number" min="0" max="95" step="1" placeholder="30"></label>
+              <div class="settings-actions"><button class="primary-button" type="submit">Guardar preferencias</button><span id="costSettingsSaved" role="status"></span></div>
+            </form>
+          </article>
+          <div class="settings-note"><strong>Almacenamiento actual:</strong> esta configuración se guarda en este navegador, igual que tus insumos, productos y pedidos. Todavía no se sincroniza con otros dispositivos.</div>
+        </div>
+      </section>
       </div>
     </main>
   </div>
