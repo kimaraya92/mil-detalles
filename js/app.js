@@ -354,6 +354,90 @@
   catalogSearch.addEventListener("input",renderCatalog);
   renderCatalog();
 
+
+  // Pedidos: registro de clientes, encargos, abonos y fechas de entrega
+  const ORDER_KEY="milDetalles.pedidos.v1";
+  const orderForm=document.getElementById("orderForm");
+  const orderProduct=document.getElementById("orderProduct");
+  const orderName=document.getElementById("orderName");
+  const orderQuantity=document.getElementById("orderQuantity");
+  const orderUnitPrice=document.getElementById("orderUnitPrice");
+  const orderAdvance=document.getElementById("orderAdvance");
+  const orderSearch=document.getElementById("orderSearch");
+  const orderStatusFilter=document.getElementById("orderStatusFilter");
+  const orderTable=document.getElementById("orderTableBody");
+  let orders=[];
+  try{const saved=JSON.parse(localStorage.getItem(ORDER_KEY)||"[]");orders=Array.isArray(saved)?saved:[];}catch{orders=[];}
+  function saveOrders(){localStorage.setItem(ORDER_KEY,JSON.stringify(orders));}
+  function orderMoney(value){return productMoney(Number(value)||0);}
+  function orderTotal(){return Math.max(0,Number(orderQuantity.value)||0)*Math.max(0,Number(orderUnitPrice.value)||0);}
+  function updateOrderPreview(){
+    const total=orderTotal(),advance=Math.max(0,Number(orderAdvance.value)||0);
+    document.getElementById("orderTotalPreview").textContent=orderMoney(total);
+    document.getElementById("orderBalancePreview").textContent=orderMoney(Math.max(0,total-advance));
+  }
+  function refreshOrderProducts(){
+    const selected=orderProduct.value;
+    orderProduct.innerHTML='<option value="">Pedido personalizado / otro</option>';
+    products.forEach(product=>{const option=document.createElement("option");option.value=product.id;option.textContent=product.name;orderProduct.appendChild(option);});
+    orderProduct.value=selected;
+  }
+  orderProduct.addEventListener("change",()=>{
+    const product=products.find(item=>item.id===orderProduct.value);
+    if(product){orderName.value=product.name;orderUnitPrice.value=Number(product.salePrice)||0;}
+    updateOrderPreview();
+  });
+  [orderQuantity,orderUnitPrice,orderAdvance].forEach(input=>input.addEventListener("input",updateOrderPreview));
+  orderForm.addEventListener("submit",event=>{
+    event.preventDefault();
+    const customer=document.getElementById("orderCustomer").value.trim();
+    const name=orderName.value.trim(),quantity=Number(orderQuantity.value),unitPrice=Number(orderUnitPrice.value);
+    const total=quantity*unitPrice,advance=Math.max(0,Number(orderAdvance.value)||0);
+    if(!customer||!name||quantity<1||unitPrice<0)return;
+    if(advance>total){alert("El abono no puede ser mayor que el total del pedido.");return;}
+    orders.push({
+      id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())),
+      customer,contact:document.getElementById("orderContact").value.trim(),
+      productId:orderProduct.value||"",name,quantity,unitPrice,total,advance,balance:total-advance,
+      orderDate:document.getElementById("orderDate").value||new Date().toISOString().slice(0,10),
+      dueDate:document.getElementById("orderDueDate").value,
+      status:document.getElementById("orderStatus").value,
+      notes:document.getElementById("orderNotes").value.trim(),createdAt:new Date().toISOString()
+    });
+    saveOrders();renderOrders();orderForm.reset();
+    document.getElementById("orderQuantity").value="1";document.getElementById("orderUnitPrice").value="0";document.getElementById("orderAdvance").value="0";
+    updateOrderPreview();refreshOrderProducts();
+  });
+  orderForm.addEventListener("reset",()=>setTimeout(updateOrderPreview,0));
+  function renderOrders(){
+    const term=(orderSearch.value||"").trim().toLocaleLowerCase("es-CL"),status=orderStatusFilter.value;
+    const filtered=orders.filter(order=>(!status||order.status===status)&&[order.customer,order.contact,order.name,order.notes].join(" ").toLocaleLowerCase("es-CL").includes(term));
+    orderTable.innerHTML="";
+    if(!filtered.length){
+      const row=document.createElement("tr"),cell=document.createElement("td");cell.colSpan=7;cell.className="table-empty";cell.textContent=orders.length?"No hay pedidos que coincidan con los filtros.":"Aún no has registrado pedidos.";row.appendChild(cell);orderTable.appendChild(row);
+    }else filtered.slice().sort((a,b)=>(a.dueDate||"9999").localeCompare(b.dueDate||"9999")).forEach(order=>{
+      const row=document.createElement("tr");
+      const first=document.createElement("td");const title=document.createElement("strong");title.textContent=order.name;const customer=document.createElement("small");customer.textContent=order.customer+(order.contact?" · "+order.contact:"");first.append(title,customer);
+      const due=document.createElement("td");due.textContent=order.dueDate?new Date(order.dueDate+"T12:00:00").toLocaleDateString("es-CL"):"Sin fecha";
+      const total=document.createElement("td");total.textContent=orderMoney(order.total);
+      const advance=document.createElement("td");advance.textContent=orderMoney(order.advance);
+      const balance=document.createElement("td");balance.textContent=orderMoney(order.balance);if(order.balance>0)balance.className="order-due-soon";
+      const statusCell=document.createElement("td");const select=document.createElement("select");select.className="order-status-select";
+      ["Pendiente","En preparación","Listo para entregar","Entregado","Cancelado"].forEach(value=>{const option=document.createElement("option");option.value=value;option.textContent=value;select.appendChild(option);});
+      select.value=order.status;select.addEventListener("change",()=>{order.status=select.value;saveOrders();renderOrders();});statusCell.appendChild(select);
+      const actions=document.createElement("td");const remove=document.createElement("button");remove.type="button";remove.className="order-delete";remove.textContent="Eliminar";remove.addEventListener("click",()=>{if(!confirm("¿Eliminar este pedido?"))return;orders=orders.filter(item=>item.id!==order.id);saveOrders();renderOrders();});actions.appendChild(remove);
+      row.append(first,due,total,advance,balance,statusCell,actions);orderTable.appendChild(row);
+    });
+    document.getElementById("orderCount").textContent=orders.length;
+    document.getElementById("orderInProgress").textContent=orders.filter(item=>item.status==="En preparación").length;
+    document.getElementById("orderBalance").textContent=orderMoney(orders.filter(item=>!["Entregado","Cancelado"].includes(item.status)).reduce((sum,item)=>sum+Number(item.balance||0),0));
+    const dashboardOrders=document.querySelector("#section-inicio .stats-grid .stat-card:nth-child(3)>strong");
+    if(dashboardOrders)dashboardOrders.textContent=orders.filter(item=>!["Entregado","Cancelado"].includes(item.status)).length;
+  }
+  orderSearch.addEventListener("input",renderOrders);
+  orderStatusFilter.addEventListener("change",renderOrders);
+  refreshOrderProducts();updateOrderPreview();renderOrders();
+
   const initial = window.location.hash.replace("#","");
   showSection(labels[initial] ? initial : "inicio");
   renderSupplies(); updatePreview();
