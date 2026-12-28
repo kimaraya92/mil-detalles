@@ -45,3 +45,8 @@ button{font:inherit;cursor:pointer}
 @media(max-width:1150px){.sidebar{width:230px}.main-area{margin-left:230px}.page-content{padding:24px}.topbar{padding:0 24px}.stats-grid{grid-template-columns:repeat(2,1fr)}.welcome-art{right:0;opacity:.8}.content-grid{grid-template-columns:1fr}}
 @media(max-width:720px){.sidebar{transform:translateX(-100%);transition:transform .25s;width:270px}.sidebar.open{transform:translateX(0)}.sidebar-scrim.show{display:block;position:fixed;inset:0;background:#21132680;z-index:15}.main-area{margin-left:0}.topbar{height:58px;padding:0 16px;gap:12px}.mobile-menu{display:block}.breadcrumb{margin-right:auto}.status-text{display:none}.page-content{padding:18px 14px}.welcome-banner{min-height:285px;padding:25px 22px;align-items:flex-start}.welcome-copy{max-width:100%}.welcome-copy h1{font-size:29px}.welcome-copy p{max-width:310px;font-size:12px}.welcome-art{right:-95px;top:75px;opacity:.28}.section-heading{align-items:flex-start;gap:8px;flex-direction:column}.stats-grid{gap:9px}.stat-card{padding:13px;min-height:108px}.stat-card>strong{font-size:23px}.stat-top{font-size:10px}.stat-card>small{font-size:9px}.quick-actions{grid-template-columns:1fr}.panel{padding:17px}.module-header h1{font-size:26px}.empty-state{margin:20px auto;padding:32px 20px}}
 @media(min-width:721px) and (max-width:900px){.welcome-art{right:-75px;opacity:.4}.welcome-copy{max-width:75%}}
+
+/* Logo oficial en el panel principal */
+.welcome-logo{position:relative;z-index:1;width:min(245px,78%);aspect-ratio:1/1;object-fit:contain;border-radius:50%;filter:drop-shadow(0 12px 18px rgba(83,35,91,.13));}
+.welcome-art .art-circle{pointer-events:none}
+@media(max-width:720px){.welcome-logo{width:190px;max-width:72%;}}
