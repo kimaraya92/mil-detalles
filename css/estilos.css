@@ -219,3 +219,6 @@ button{font:inherit;cursor:pointer}
 
 /* Conexión de respaldo automático con Google Drive */
 .drive-connection{margin-top:18px;padding:16px;border:1px solid #e9dfea;border-radius:12px;background:#fffafd;display:grid;gap:11px}.drive-connection h3{font-size:13px;margin:0;color:#514457}.drive-connection p,.drive-connection small{font-size:10px;line-height:1.55;color:#887b8d;margin:0}.drive-connection label{display:flex;flex-direction:column;gap:6px;font-size:10px;font-weight:600;color:#5c5060}.drive-connection input{width:100%;border:1px solid #e9e1eb;border-radius:9px;background:#fff;padding:11px 12px;color:var(--ink);font:inherit;font-size:11px;outline:none}.drive-connection input:focus{border-color:var(--pink);box-shadow:0 0 0 3px #f52d9115}
+
+/* Edición de insumos */
+.supply-row-actions{display:flex;gap:6px;flex-wrap:wrap}.edit-supply{border:0;background:#eaf8f6;color:#27877f;border-radius:8px;padding:7px 10px;font-size:10px;cursor:pointer}.edit-supply:hover{background:#d9f1ed}
