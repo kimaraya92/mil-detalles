@@ -569,6 +569,38 @@
     const status=document.getElementById("costSettingsSaved");status.textContent="Preferencias guardadas y aplicadas a la calculadora.";setTimeout(()=>status.textContent="",3000);
   });
 
+  // Respaldo y restauración de los datos guardados localmente
+  const BACKUP_KEYS=["milDetalles.insumos.v1","milDetalles.productos.v1","milDetalles.pedidos.v1","milDetalles.configuracion.v1","milDetalles.folioPedidos.v1","milDetalles.numeroBoletas.v1"];
+  const backupStatus=document.getElementById("backupStatus");
+  document.getElementById("exportBackup").addEventListener("click",()=>{
+    const data={app:"MIL DETALLES",formatVersion:1,exportedAt:new Date().toISOString(),data:{}};
+    BACKUP_KEYS.forEach(key=>{const value=localStorage.getItem(key);if(value!==null)data.data[key]=value;});
+    const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+    const url=URL.createObjectURL(blob);const link=document.createElement("a");
+    link.href=url;link.download="respaldo-mil-detalles-"+new Date().toISOString().slice(0,10)+".json";
+    document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+    backupStatus.textContent="Respaldo descargado. Guárdalo en un lugar seguro.";
+  });
+  const backupFile=document.getElementById("backupFile");
+  document.getElementById("importBackup").addEventListener("click",()=>backupFile.click());
+  backupFile.addEventListener("change",async()=>{
+    const file=backupFile.files&&backupFile.files[0];if(!file)return;
+    try{
+      const parsed=JSON.parse(await file.text());
+      if(parsed.app!=="MIL DETALLES"||parsed.formatVersion!==1||!parsed.data||typeof parsed.data!=="object")throw new Error("El archivo no corresponde a un respaldo compatible de MIL DETALLES.");
+      const valid=BACKUP_KEYS.every(key=>parsed.data[key]===undefined||typeof parsed.data[key]==="string");
+      if(!valid)throw new Error("El archivo contiene datos con un formato no válido.");
+      for(const key of ["milDetalles.insumos.v1","milDetalles.productos.v1","milDetalles.pedidos.v1"]){
+        if(parsed.data[key]!==undefined&&!Array.isArray(JSON.parse(parsed.data[key])))throw new Error("El respaldo contiene una lista de datos inválida.");
+      }
+      if(!confirm("Al restaurar, los datos actuales de MIL DETALLES en este navegador serán reemplazados. ¿Deseas continuar?"))return;
+      BACKUP_KEYS.forEach(key=>{if(parsed.data[key]===undefined)localStorage.removeItem(key);else localStorage.setItem(key,parsed.data[key]);});
+      backupStatus.textContent="Respaldo restaurado. La aplicación se actualizará.";
+      setTimeout(()=>window.location.reload(),900);
+    }catch(error){backupStatus.textContent=error.message||"No se pudo leer el respaldo.";}
+    finally{backupFile.value="";}
+  });
+
   const initial = window.location.hash.replace("#","");
   showSection(labels[initial] ? initial : "inicio");
   renderSupplies(); updatePreview();
