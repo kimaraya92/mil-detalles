@@ -195,6 +195,84 @@
   });
   addMaterialRow();renderProducts();
 
+
+  // Calculadora de costos basada en fichas de productos e insumos
+  const costProductSelect=document.getElementById("costProduct");
+  const laborRateInput=document.getElementById("laborRate");
+  const overheadRateInput=document.getElementById("overheadRate");
+  const profitRateInput=document.getElementById("profitRate");
+  const priceMethodSelect=document.getElementById("priceMethod");
+  const methodHelp=document.getElementById("methodHelp");
+  const savePriceButton=document.getElementById("saveCalculatedPrice");
+  let selectedCostProduct=null;
+  let latestCostResult=null;
+  function loadProductList(){try{const data=JSON.parse(localStorage.getItem(PRODUCT_KEY)||"[]");return Array.isArray(data)?data:[];}catch{return [];}}
+  function refreshCostProducts(){
+    const current=costProductSelect.value;
+    const list=loadProductList();
+    costProductSelect.innerHTML='<option value="">Selecciona un producto registrado</option>';
+    list.forEach(product=>{const option=document.createElement("option");option.value=product.id;option.textContent=product.name;costProductSelect.appendChild(option);});
+    if(list.some(product=>product.id===current))costProductSelect.value=current;
+    updateCostCalculation();
+  }
+  function calculateCurrentMaterialCost(product){
+    const stock=currentSupplies();
+    return (product.materials||[]).reduce((sum,material)=>{
+      const current=stock.find(item=>item.id===material.supplyId);
+      const unitCost=current?Number(current.unitCost):Number(material.unitCost||0);
+      return sum+Number(material.quantity||0)*unitCost;
+    },0);
+  }
+  function updateCostCalculation(){
+    const list=loadProductList();
+    selectedCostProduct=list.find(product=>product.id===costProductSelect.value)||null;
+    const help=document.getElementById("costProductHelp");
+    if(!selectedCostProduct){
+      help.textContent=list.length?"Selecciona un producto para ver su costo y calcular el precio.":"Primero crea un producto y agrega sus materiales en el módulo Productos.";
+      ["resultMaterials","resultLabor","resultOverhead","resultTotal","resultProfit"].forEach(id=>document.getElementById(id).textContent=productMoney(0));
+      document.getElementById("suggestedPrice").textContent=productMoney(0);
+      document.getElementById("priceExplanation").textContent="Selecciona un producto para comenzar.";
+      document.getElementById("resultExistingPrice").textContent="—";
+      savePriceButton.disabled=true;latestCostResult=null;return;
+    }
+    help.textContent=`Producto seleccionado: ${selectedCostProduct.name}. Tiempo registrado: ${selectedCostProduct.minutes||0} minutos.`;
+    const materials=calculateCurrentMaterialCost(selectedCostProduct);
+    const labor=(Number(selectedCostProduct.minutes||0)/60)*Math.max(0,Number(laborRateInput.value)||0);
+    const overheadBase=materials+labor;
+    const overhead=overheadBase*(Math.max(0,Number(overheadRateInput.value)||0)/100);
+    const total=materials+labor+overhead;
+    const rate=Math.min(95,Math.max(0,Number(profitRateInput.value)||0));
+    let price=total;
+    if(priceMethodSelect.value==="margin"&&rate>0)price=total/(1-rate/100);
+    else if(priceMethodSelect.value==="markup")price=total*(1+rate/100);
+    const profit=price-total;
+    document.getElementById("resultMaterials").textContent=productMoney(materials);
+    document.getElementById("resultLabor").textContent=productMoney(labor);
+    document.getElementById("resultOverhead").textContent=productMoney(overhead);
+    document.getElementById("resultTotal").textContent=productMoney(total);
+    document.getElementById("resultProfit").textContent=productMoney(profit);
+    document.getElementById("suggestedPrice").textContent=productMoney(price);
+    document.getElementById("resultExistingPrice").textContent=selectedCostProduct.salePrice?productMoney(selectedCostProduct.salePrice):"Sin registrar";
+    methodHelp.textContent=priceMethodSelect.value==="markup"?"El porcentaje se suma directamente al costo total.":"El porcentaje representa la ganancia como parte del precio final.";
+    document.getElementById("priceExplanation").textContent=priceMethodSelect.value==="markup"?`Costo total + ${rate}% de recargo.`:`Precio calculado para obtener un margen de ${rate}% sobre la venta.`;
+    latestCostResult={productId:selectedCostProduct.id,materials,labor,overhead,total,price,profit};
+    savePriceButton.disabled=false;
+  }
+  [laborRateInput,overheadRateInput,profitRateInput,priceMethodSelect].forEach(input=>input.addEventListener("input",updateCostCalculation));
+  costProductSelect.addEventListener("change",updateCostCalculation);
+  savePriceButton.addEventListener("click",()=>{
+    if(!latestCostResult)return;
+    const list=loadProductList();
+    const index=list.findIndex(product=>product.id===latestCostResult.productId);
+    if(index<0)return;
+    list[index].salePrice=Math.round(latestCostResult.price);
+    localStorage.setItem(PRODUCT_KEY,JSON.stringify(list));
+    products=list;renderProducts();updateCostCalculation();
+    savePriceButton.textContent="Precio guardado";
+    setTimeout(()=>{savePriceButton.textContent="Guardar precio en producto";},1800);
+  });
+  refreshCostProducts();
+
   const initial = window.location.hash.replace("#","");
   showSection(labels[initial] ? initial : "inicio");
   renderSupplies(); updatePreview();
