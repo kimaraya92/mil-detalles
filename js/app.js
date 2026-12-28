@@ -270,7 +270,7 @@
     const index=list.findIndex(product=>product.id===latestCostResult.productId);
     if(index<0)return;
     list[index].salePrice=Math.round(latestCostResult.price);
-    localStorage.setItem(PRODUCT_KEY,JSON.stringify(list));
+    localStorage.setItem(PRODUCT_KEY,JSON.stringify(list));queueCloudBackup();
     products=list;renderProducts();updateCostCalculation();
     savePriceButton.textContent="Precio guardado";
     setTimeout(()=>{savePriceButton.textContent="Guardar precio en producto";},1800);
@@ -282,7 +282,7 @@
   const catalogSearch=document.getElementById("catalogSearch");
   const catalogList=document.getElementById("catalogProducts");
   const catalogPreview=document.getElementById("catalogPreview");
-  function saveCatalogProducts(){localStorage.setItem(PRODUCT_KEY,JSON.stringify(products));}
+  function saveCatalogProducts(){localStorage.setItem(PRODUCT_KEY,JSON.stringify(products));queueCloudBackup();}
   function catalogText(value){return escapeHtml(value||"");}
   function renderCatalog(){
     const term=(catalogSearch.value||"").trim().toLocaleLowerCase("es-CL");
