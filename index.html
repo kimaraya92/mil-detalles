@@ -105,7 +105,34 @@
           <footer class="page-footer">MIL DETALLES <span>·</span> Regalos y creaciones personalizadas <span>·</span> Por Kim</footer>
         </section>
 
-        <section class="page-section placeholder-section" id="section-insumos"><div class="module-header"><span class="module-icon pink">◇</span><div><span class="eyebrow">GESTIÓN DE MATERIALES</span><h1>Insumos</h1><p>Registra y controla los materiales que utilizas en tus creaciones.</p></div></div><div class="empty-state"><span>◇</span><h2>Tu lista de insumos comenzará aquí</h2><p>En el siguiente paso construiremos el formulario para registrar materiales, unidades de compra, cantidades, precios y proveedores.</p><button class="button button-primary" disabled>Formulario en preparación</button></div></section>
+        <section class="page-section placeholder-section" id="section-insumos">
+          <div class="module-header"><span class="module-icon pink">◇</span><div><span class="eyebrow">GESTIÓN DE MATERIALES</span><h1>Insumos</h1><p>Registra tus materiales y conoce cuánto cuesta cada unidad que utilizas.</p></div></div>
+          <div class="inventory-summary">
+            <article class="inventory-mini"><span>Insumos registrados</span><strong id="supplyCount">0</strong></article>
+            <article class="inventory-mini"><span>Categorías utilizadas</span><strong id="categoryCount">0</strong></article>
+            <article class="inventory-mini"><span>Último registro</span><strong id="lastSupply">—</strong></article>
+          </div>
+          <div class="panel supply-form-panel">
+            <div class="panel-heading"><div><span class="eyebrow">NUEVO REGISTRO</span><h2>Agregar un insumo</h2></div><span class="form-required">* Campos obligatorios</span></div>
+            <form id="supplyForm" class="supply-form">
+              <label>Nombre del insumo *<input id="supplyName" name="name" required maxlength="80" placeholder="Ej. Vinilo adhesivo"></label>
+              <label>Categoría<select id="supplyCategory" name="category"><option value="Papelería">Papelería</option><option value="Impresión">Impresión</option><option value="Sublimación">Sublimación</option><option value="DTF">DTF</option><option value="Acrílicos y MDF">Acrílicos y MDF</option><option value="Empaque">Empaque</option><option value="Herramientas">Herramientas</option><option value="Otros">Otros</option></select></label>
+              <label>Proveedor<input id="supplyProvider" name="provider" maxlength="80" placeholder="Nombre de tienda o proveedor"></label>
+              <label>Formato de compra *<input id="supplyFormat" name="format" required maxlength="50" placeholder="Ej. Rollo de 5 metros"></label>
+              <label>Contenido del envase o paquete *<input id="supplyQuantity" name="quantity" type="number" min="0.0001" step="any" required placeholder="Ej. 5"></label>
+              <label>Unidad de medida *<select id="supplyUnit" name="unit"><option value="unidad(es)">Unidad(es)</option><option value="cm">Centímetros (cm)</option><option value="m">Metros (m)</option><option value="g">Gramos (g)</option><option value="kg">Kilogramos (kg)</option><option value="ml">Mililitros (ml)</option><option value="L">Litros (L)</option><option value="hoja(s)">Hoja(s)</option></select></label>
+              <label>Precio total de compra (CLP) *<input id="supplyPrice" name="price" type="number" min="1" step="1" required placeholder="Ej. 5000"></label>
+              <label class="full-field">Observaciones<textarea id="supplyNotes" name="notes" rows="2" maxlength="180" placeholder="Color, medida, gramaje u otro detalle (opcional)"></textarea></label>
+              <div class="cost-preview full-field"><span>Tu costo por unidad de medida</span><strong id="unitCostPreview">$0</strong><small id="costFormula">Ingresa el contenido y el precio para calcularlo automáticamente.</small></div>
+              <div class="form-actions full-field"><button class="button button-primary" type="submit">＋ Guardar insumo</button><button class="button button-quiet" type="reset">Limpiar</button></div>
+            </form>
+          </div>
+          <div class="panel supply-list-panel">
+            <div class="list-heading"><div><span class="eyebrow">TU INVENTARIO DE MATERIALES</span><h2>Insumos registrados</h2></div><input id="supplySearch" class="search-input" type="search" placeholder="Buscar insumo..."></div>
+            <div class="table-wrap"><table class="supply-table"><thead><tr><th>Insumo</th><th>Formato de compra</th><th>Precio compra</th><th>Costo por unidad</th><th>Proveedor</th><th></th></tr></thead><tbody id="supplyTableBody"><tr><td colspan="6" class="table-empty">Aún no has registrado insumos.</td></tr></tbody></table></div>
+            <p class="storage-note">Los registros se guardan en este navegador y en este dispositivo. Todavía no se sincronizan entre equipos.</p>
+          </div>
+        </section>
         <section class="page-section placeholder-section" id="section-productos"><div class="module-header"><span class="module-icon aqua">✿</span><div><span class="eyebrow">TUS CREACIONES</span><h1>Productos</h1><p>Construye la ficha de cada producto con sus materiales y tiempos de elaboración.</p></div></div><div class="empty-state"><span>✿</span><h2>Diseñemos tu ficha de producto</h2><p>Próximamente podrás asociar insumos, cantidades, procesos y fotografías.</p><button class="button button-primary" disabled>Módulo en preparación</button></div></section>
         <section class="page-section placeholder-section" id="section-costos"><div class="module-header"><span class="module-icon violet">▦</span><div><span class="eyebrow">PRECIO Y RENTABILIDAD</span><h1>Calculadora de costos</h1><p>Calcula cuánto cuesta producir y cuánto deberías cobrar.</p></div></div><div class="empty-state"><span>▦</span><h2>Precios calculados con claridad</h2><p>Incorporaremos materiales, mano de obra, gastos indirectos, margen y utilidad.</p><button class="button button-primary" disabled>Calculadora en preparación</button></div></section>
         <section class="page-section placeholder-section" id="section-catalogo"><div class="module-header"><span class="module-icon gold">▧</span><div><span class="eyebrow">VITRINA PARA TUS CLIENTES</span><h1>Catálogo</h1><p>Prepara una presentación atractiva de tus productos y precios de venta.</p></div></div><div class="empty-state"><span>▧</span><h2>Tu catálogo de creaciones</h2><p>Podrás mostrar fotografías, descripciones y precios sin exponer tus costos internos.</p><button class="button button-primary" disabled>Catálogo en preparación</button></div></section>
