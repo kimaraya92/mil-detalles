@@ -312,6 +312,14 @@
               <div class="settings-actions"><button class="primary-button" type="submit">Guardar preferencias</button><span id="costSettingsSaved" role="status"></span></div>
             </form>
           </article>
+          <article class="panel settings-panel backup-panel">
+            <div class="panel-heading"><div><h2>Respaldo y recuperación</h2><p>Guarda una copia de tus datos o recupera una copia anterior.</p></div></div>
+            <div class="backup-actions">
+              <div><strong>Descargar respaldo</strong><p>Guarda un archivo con tus insumos, productos, pedidos, folios y configuración.</p><button class="primary-button" id="exportBackup" type="button">Descargar respaldo</button></div>
+              <div><strong>Restaurar respaldo</strong><p>Selecciona un respaldo anterior. Los datos actuales de esta aplicación serán reemplazados por los del archivo.</p><button class="secondary-button" id="importBackup" type="button">Seleccionar archivo</button><input id="backupFile" type="file" accept=".json,application/json" hidden></div>
+            </div>
+            <p class="backup-status" id="backupStatus" role="status">Recomendación: descarga un respaldo periódicamente y guárdalo también fuera del computador.</p>
+          </article>
           <div class="settings-note"><strong>Almacenamiento actual:</strong> esta configuración se guarda en este navegador, igual que tus insumos, productos y pedidos. Todavía no se sincroniza con otros dispositivos.</div>
         </div>
       </section>
