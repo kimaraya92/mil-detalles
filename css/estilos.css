@@ -148,3 +148,19 @@ button{font:inherit;cursor:pointer}
 .catalog-empty{padding:25px;text-align:center;color:#a095a4;font-size:11px;border:1px dashed #e8dfe9;border-radius:12px}
 @media(max-width:720px){.catalog-manager,.catalog-preview-panel{padding:16px}.catalog-item{grid-template-columns:76px minmax(0,1fr);gap:11px}.catalog-thumb{width:76px;height:86px}.catalog-item-actions{grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:center}.catalog-preview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.catalog-client-image{height:120px}}
 @media(max-width:420px){.catalog-preview-grid{grid-template-columns:1fr}}
+
+
+/* Módulo de pedidos */
+.order-form-panel,.order-list-panel{padding:22px;margin-bottom:18px}
+.order-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.order-form label{display:flex;flex-direction:column;gap:7px;font-size:11px;font-weight:600;color:#5c5060}
+.order-form input,.order-form select,.order-form textarea,.order-filters select{width:100%;border:1px solid #e9e1eb;border-radius:9px;background:#fff;padding:11px 12px;color:var(--ink);font:inherit;font-size:12px;outline:none}
+.order-form input:focus,.order-form select:focus,.order-form textarea:focus{border-color:var(--pink);box-shadow:0 0 0 3px #f52d9115}
+.order-total-preview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;background:linear-gradient(105deg,#fff0f7,#f1fbfa);border:1px solid #f4d9e8;border-radius:12px;padding:14px 17px}
+.order-total-preview div{display:flex;flex-direction:column;gap:5px}.order-total-preview span{font-size:11px;color:#786779}.order-total-preview strong{font-size:22px;color:#b52c7b}
+.order-filters{display:flex;gap:8px}.order-filters .search-input{max-width:220px}
+.orders-table{min-width:850px}.order-status-select{border:1px solid #eee3ef;border-radius:7px;padding:7px;font:inherit;font-size:10px;background:#fff;color:#57495d;max-width:145px}
+.order-delete{border:0;background:#fff0f5;color:#c13d7e;border-radius:8px;padding:7px 10px;font-size:10px;cursor:pointer}
+.order-due-soon{color:#b52c7b;font-weight:700}
+@media(max-width:950px){.order-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.order-form-panel,.order-list-panel{padding:16px}.order-form{grid-template-columns:1fr}.order-filters{width:100%;flex-direction:column}.order-filters .search-input{max-width:none}.order-total-preview strong{font-size:19px}}
