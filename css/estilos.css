@@ -77,3 +77,23 @@ button{font:inherit;cursor:pointer}
 .storage-note{font-size:10px;color:#a39aa5;margin:13px 0 0}
 @media(max-width:950px){.supply-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.inventory-summary{grid-template-columns:1fr 1fr}.inventory-mini:last-child{grid-column:1/-1}.supply-form-panel,.supply-list-panel{padding:16px}.supply-form{grid-template-columns:1fr}.full-field{grid-column:auto}.list-heading{align-items:flex-start;flex-direction:column}.search-input{max-width:none}.form-required{display:none}}
+
+
+/* Módulo de productos */
+.product-form-panel,.product-list-panel{padding:22px;margin-bottom:18px}
+.product-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.product-form label{display:flex;flex-direction:column;gap:7px;font-size:11px;font-weight:600;color:#5c5060}
+.product-form input,.product-form select,.product-form textarea{width:100%;border:1px solid #e9e1eb;border-radius:9px;background:#fff;padding:11px 12px;color:var(--ink);font:inherit;font-size:12px;outline:none}
+.product-form input:focus,.product-form select:focus,.product-form textarea:focus{border-color:var(--aqua);box-shadow:0 0 0 3px #45c6c015}
+.materials-area{border:1px solid #eee7ef;border-radius:13px;padding:15px;background:#fdfbfd}
+.materials-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+.materials-heading strong{display:block;font-size:12px}.materials-heading small{display:block;color:#958b99;font-size:10px;margin-top:4px;line-height:1.5}
+.product-material-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(90px,1fr) auto;gap:9px;align-items:end;margin-bottom:9px}
+.product-material-row label{font-size:10px}.product-material-row select,.product-material-row input{padding:10px}
+.remove-material{border:0;background:#fff0f5;color:#c13d7e;border-radius:8px;padding:10px;font-size:11px}
+.materials-total{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #eee7ef;padding-top:13px;margin-top:10px;font-size:11px;color:#756a79}
+.materials-total strong{font-size:20px;color:#b52c7b}
+.materials-help{font-size:10px;color:#a39aa5;margin:9px 0 0}
+.product-badge{display:inline-block;padding:4px 7px;border-radius:7px;background:#e5f8f5;color:#238d86;font-size:9px}
+@media(max-width:950px){.product-form{grid-template-columns:1fr}}
+@media(max-width:720px){.product-form-panel,.product-list-panel{padding:16px}.materials-heading{align-items:flex-start;flex-direction:column}.product-material-row{grid-template-columns:1fr 1fr}.product-material-row label:first-child{grid-column:1/-1}.remove-material{grid-column:1/-1}}
