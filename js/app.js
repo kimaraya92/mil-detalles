@@ -368,7 +368,25 @@
   const orderTable=document.getElementById("orderTableBody");
   let orders=[];
   try{const saved=JSON.parse(localStorage.getItem(ORDER_KEY)||"[]");orders=Array.isArray(saved)?saved:[];}catch{orders=[];}
+  const ORDER_FOLIO_KEY="milDetalles.folioPedidos.v1";
+  const RECEIPT_NUMBER_KEY="milDetalles.numeroBoletas.v1";
+  function readCounter(key){const value=Number(localStorage.getItem(key));return Number.isSafeInteger(value)&&value>=0?value:0;}
+  function writeCounter(key,value){localStorage.setItem(key,String(value));}
+  let orderFolioCounter=readCounter(ORDER_FOLIO_KEY);
+  let receiptNumberCounter=readCounter(RECEIPT_NUMBER_KEY);
+  // Asigna folios a pedidos antiguos que aún no tenían numeración correlativa.
+  orders.forEach(order=>{
+    const existing=Number(order.folio);
+    if(Number.isSafeInteger(existing)&&existing>0){orderFolioCounter=Math.max(orderFolioCounter,existing);}
+    else{orderFolioCounter+=1;order.folio=orderFolioCounter;}
+    const receipt=Number(order.receiptNumber);
+    if(Number.isSafeInteger(receipt)&&receipt>0)receiptNumberCounter=Math.max(receiptNumberCounter,receipt);
+  });
+  writeCounter(ORDER_FOLIO_KEY,orderFolioCounter);
+  writeCounter(RECEIPT_NUMBER_KEY,receiptNumberCounter);
+  if(orders.some(order=>!order.folio))localStorage.setItem(ORDER_KEY,JSON.stringify(orders));
   function saveOrders(){localStorage.setItem(ORDER_KEY,JSON.stringify(orders));}
+  function formattedNumber(value){return String(value).padStart(4,"0");}
   function orderMoney(value){return productMoney(Number(value)||0);}
   function orderTotal(){return Math.max(0,Number(orderQuantity.value)||0)*Math.max(0,Number(orderUnitPrice.value)||0);}
   function updateOrderPreview(){
@@ -395,8 +413,10 @@
     const total=quantity*unitPrice,advance=Math.max(0,Number(orderAdvance.value)||0);
     if(!customer||!name||quantity<1||unitPrice<0)return;
     if(advance>total){alert("El abono no puede ser mayor que el total del pedido.");return;}
+    orderFolioCounter+=1;writeCounter(ORDER_FOLIO_KEY,orderFolioCounter);
     orders.push({
       id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())),
+      folio:orderFolioCounter,
       customer,contact:document.getElementById("orderContact").value.trim(),
       productId:orderProduct.value||"",name,quantity,unitPrice,total,advance,balance:total-advance,
       orderDate:document.getElementById("orderDate").value||new Date().toISOString().slice(0,10),
@@ -414,7 +434,10 @@
     if(!popup){alert("El navegador bloqueó la ventana del documento. Permite las ventanas emergentes para esta página e inténtalo nuevamente.");return;}
     const isReceipt=type==="comprobante";
     const title=isReceipt?"Comprobante de pedido":"Boleta informal";
-    const folio=String(order.id||"").replace(/[^a-z0-9]/gi,"").slice(-8).toUpperCase()||"SIN FOLIO";
+    if(isReceipt&&!order.folio){orderFolioCounter+=1;order.folio=orderFolioCounter;writeCounter(ORDER_FOLIO_KEY,orderFolioCounter);saveOrders();}
+    if(!isReceipt&&!order.receiptNumber){receiptNumberCounter+=1;order.receiptNumber=receiptNumberCounter;writeCounter(RECEIPT_NUMBER_KEY,receiptNumberCounter);saveOrders();}
+    const folio=formattedNumber(order.folio||0);
+    const receiptNumber=formattedNumber(order.receiptNumber||0);
     const date=order.orderDate?new Date(order.orderDate+"T12:00:00").toLocaleDateString("es-CL"):new Date().toLocaleDateString("es-CL");
     const due=order.dueDate?new Date(order.dueDate+"T12:00:00").toLocaleDateString("es-CL"):"No especificada";
     const safe=value=>escapeHtml(value==null?"":String(value));
@@ -427,7 +450,7 @@
     const styles="*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#392740;margin:0;background:#f5f1f5;padding:28px}.sheet{max-width:720px;margin:0 auto;background:#fff;padding:42px;border:1px solid #eee4ec;border-radius:12px}.brand{display:flex;align-items:center;gap:18px;border-bottom:2px solid #f6d8e8;padding-bottom:20px}.brand img{width:104px;height:104px;object-fit:contain}.brand h1{font-family:Georgia,serif;font-size:25px;color:#b52c7b;margin:0 0 5px}.brand p{font-size:10px;letter-spacing:1px;margin:0;color:#766a7c}.doc-title{display:flex;justify-content:space-between;gap:15px;align-items:flex-start;margin:26px 0}.doc-title h2{font-size:20px;margin:0}.folio{font-size:11px;color:#8c7d91;text-align:right}.client{background:#fff6fa;padding:15px 17px;border-radius:9px;margin-bottom:20px;font-size:12px;line-height:1.8}.client p{margin:0}table{width:100%;border-collapse:collapse;margin:15px 0}td{padding:12px 9px;border-bottom:1px solid #eee8ef;font-size:12px}td:last-child{text-align:right;font-weight:600}.amounts{width:min(100%,360px);margin:18px 0 18px auto}.amount-line{display:flex;justify-content:space-between;padding:8px 0;font-size:12px;border-bottom:1px solid #eee8ef}.amount-line.balance{font-weight:700;color:#b52c7b;font-size:14px;border-top:2px solid #eaddea}.notes{margin:22px 0;padding:14px;background:#f8f5f9;border-radius:8px;font-size:12px;line-height:1.6}.notes p{margin:6px 0 0;white-space:pre-wrap}.meta{font-size:11px;line-height:1.8;color:#6e6274}.disclaimer{border-top:1px solid #eee8ef;padding-top:14px;margin-top:30px;font-size:9px;line-height:1.5;color:#95899a;text-align:center}.signature{margin-top:32px;text-align:center;font-family:Georgia,serif;font-style:italic;color:#a64c83}.actions{max-width:720px;margin:14px auto;display:flex;justify-content:flex-end;gap:8px}.actions button{border:0;border-radius:8px;padding:10px 15px;background:#f52d91;color:#fff;font-weight:600;cursor:pointer}.actions button.secondary{background:#eae3ed;color:#57495d}@media print{body{background:#fff;padding:0}.sheet{border:0;border-radius:0;padding:12mm;max-width:none}.actions{display:none}}@page{size:A4;margin:12mm}";
     const doc="<!DOCTYPE html><html lang=\"es\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>"+title+" - MIL DETALLES</title><style>"+styles+"</style></head><body><main class=\"sheet\">"+
       "<header class=\"brand\"><img src=\"logo%20mil%20detalles.png\" alt=\"Logo MIL DETALLES\"><div><h1>MIL DETALLES</h1><p>REGALOS Y CREACIONES PERSONALIZADAS</p><p style=\"margin-top:8px\">Por Kim</p></div></header>"+
-      "<div class=\"doc-title\"><h2>"+title+"</h2><div class=\"folio\">Folio: "+folio+"<br>Fecha: "+date+"</div></div>"+
+      "<div class=\"doc-title\"><h2>"+title+"</h2><div class=\"folio\">Folio de pedido: "+folio+(isReceipt?"":"<br>N.º de boleta: "+receiptNumber)+"<br>Fecha: "+date+"</div></div>"+
       "<section class=\"client\"><p><b>Cliente:</b> "+safe(order.customer)+"</p>"+contact+"<p><b>Fecha de entrega:</b> "+due+"</p><p><b>Estado:</b> "+safe(order.status)+"</p></section>"+
       "<table><thead><tr><td><b>Detalle</b></td><td><b>Información</b></td></tr></thead><tbody>"+details+"</tbody></table>"+
       "<div class=\"amounts\">"+paymentRows+"</div>"+notes+"<p class=\"meta\">Gracias por preferir nuestras creaciones personalizadas.</p><div class=\"signature\">MIL DETALLES · Por Kim</div><footer class=\"disclaimer\">"+disclaimer+"</footer></main>"+
