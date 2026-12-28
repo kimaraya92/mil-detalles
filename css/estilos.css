@@ -164,3 +164,24 @@ button{font:inherit;cursor:pointer}
 .order-due-soon{color:#b52c7b;font-weight:700}
 @media(max-width:950px){.order-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.order-form-panel,.order-list-panel{padding:16px}.order-form{grid-template-columns:1fr}.order-filters{width:100%;flex-direction:column}.order-filters .search-input{max-width:none}.order-total-preview strong{font-size:19px}}
+
+
+/* Módulo de informes */
+.report-toolbar{padding:16px 20px;margin-bottom:17px;display:flex;align-items:end;gap:12px;flex-wrap:wrap}
+.report-toolbar label{display:flex;flex-direction:column;gap:6px;font-size:10px;color:#756a79;font-weight:600}
+.report-toolbar input{border:1px solid #e9e1eb;border-radius:9px;background:#fff;padding:10px;color:var(--ink);font:inherit;font-size:11px}
+.report-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:17px}
+.report-card{background:#fff;border:1px solid #f0eaf1;border-radius:14px;padding:17px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:7px}
+.report-card span{font-size:10px;color:#85798a}.report-card strong{font-size:23px;color:#392740;overflow-wrap:anywhere}.report-card small{font-size:9px;color:#a096a5;line-height:1.4}
+.report-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:17px}
+.report-panel{padding:21px;margin-bottom:17px}
+.report-status-list,.report-product-list{display:grid;gap:12px}
+.report-status-row,.report-product-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:center;font-size:11px;color:#64586a}
+.report-status-row strong,.report-product-row strong{color:#392740}
+.report-track{grid-column:1/-1;height:7px;background:#f2edf3;border-radius:20px;overflow:hidden}
+.report-track span{display:block;height:100%;background:linear-gradient(90deg,#f52d91,#45c6c0);border-radius:20px}
+.report-product-row small{font-size:9px;color:#9b909e}
+.report-table{min-width:760px}
+@media(max-width:950px){.report-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.report-toolbar{align-items:stretch;flex-direction:column}.report-toolbar label,.report-toolbar input{width:100%}.report-columns{grid-template-columns:1fr}.report-panel{padding:16px}.report-card{padding:13px}.report-card strong{font-size:20px}}
+@media print{.sidebar,.topbar,.report-toolbar,.mobile-menu{display:none!important}.main-area{margin:0!important}.page-content{padding:0!important}.page-section{display:none!important}#section-informes{display:block!important}.report-panel,.report-card{box-shadow:none;break-inside:avoid}}
