@@ -108,6 +108,93 @@
     supplies = supplies.filter(supply => supply.id !== item.id); saveSupplies(); renderSupplies();
   });
   search.addEventListener("input",renderSupplies);
+
+  // Fichas de productos y asociación con el inventario de insumos
+  const PRODUCT_KEY = "milDetalles.productos.v1";
+  const productForm = document.getElementById("productForm");
+  const materialsContainer = document.getElementById("productMaterials");
+  const addMaterialButton = document.getElementById("addMaterial");
+  const productPreview = document.getElementById("productCostPreview");
+  const productHelp = document.getElementById("materialsHelp");
+  const productTable = document.getElementById("productTableBody");
+  const productSearch = document.getElementById("productSearch");
+  let products = [];
+  try { const saved = JSON.parse(localStorage.getItem(PRODUCT_KEY) || "[]"); products = Array.isArray(saved) ? saved : []; } catch { products = []; }
+  function saveProducts(){localStorage.setItem(PRODUCT_KEY,JSON.stringify(products));}
+  function currentSupplies(){try{const list=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");return Array.isArray(list)?list:[];}catch{return [];}}
+  function productMoney(value){return new Intl.NumberFormat("es-CL",{style:"currency",currency:"CLP",maximumFractionDigits:2}).format(value||0);}
+  function addMaterialRow(selectedId="",amount=""){
+    const suppliesNow=currentSupplies();
+    const row=document.createElement("div");row.className="product-material-row";
+    const label=document.createElement("label");label.textContent="Insumo";
+    const select=document.createElement("select");select.className="material-select";
+    const empty=document.createElement("option");empty.value="";empty.textContent=suppliesNow.length?"Selecciona un insumo":"No hay insumos registrados";select.appendChild(empty);
+    suppliesNow.forEach(item=>{const option=document.createElement("option");option.value=item.id;option.textContent=`${item.name} · ${productMoney(item.unitCost)}/${item.unit}`;select.appendChild(option);});
+    select.value=selectedId;label.appendChild(select);
+    const quantityLabel=document.createElement("label");quantityLabel.textContent="Cantidad utilizada";
+    const quantity=document.createElement("input");quantity.type="number";quantity.min="0.0001";quantity.step="any";quantity.placeholder="Ej. 1";quantity.className="material-quantity";quantity.value=amount;quantityLabel.appendChild(quantity);
+    const remove=document.createElement("button");remove.type="button";remove.className="remove-material";remove.textContent="Quitar";remove.addEventListener("click",()=>{row.remove();updateProductCost();});
+    row.append(label,quantityLabel,remove);materialsContainer.appendChild(row);
+    select.addEventListener("change",updateProductCost);quantity.addEventListener("input",updateProductCost);
+    updateProductCost();
+  }
+  function readMaterialRows(){
+    const list=currentSupplies();
+    return [...materialsContainer.querySelectorAll(".product-material-row")].map(row=>{
+      const id=row.querySelector(".material-select").value;
+      const amount=Number(row.querySelector(".material-quantity").value);
+      const supply=list.find(item=>item.id===id);
+      return supply&&amount>0?{supplyId:supply.id,name:supply.name,unit:supply.unit,quantity:amount,unitCost:Number(supply.unitCost),cost:amount*Number(supply.unitCost)}:null;
+    }).filter(Boolean);
+  }
+  function updateProductCost(){
+    const chosen=readMaterialRows();const total=chosen.reduce((sum,item)=>sum+item.cost,0);
+    productPreview.textContent=productMoney(total);
+    productHelp.textContent=currentSupplies().length?"El costo se calcula usando el costo unitario de cada insumo.":"Primero registra insumos en el módulo Insumos para poder asociarlos a tus productos.";
+  }
+  function renderProducts(){
+    const term=(productSearch.value||"").trim().toLocaleLowerCase("es-CL");
+    const filtered=products.filter(item=>[item.name,item.category,item.description].join(" ").toLocaleLowerCase("es-CL").includes(term));
+    productTable.innerHTML="";
+    if(!filtered.length){const row=document.createElement("tr"),cell=document.createElement("td");cell.colSpan=6;cell.className="table-empty";cell.textContent=products.length?"No hay productos que coincidan con tu búsqueda.":"Aún no has creado productos.";row.appendChild(cell);productTable.appendChild(row);}
+    else filtered.forEach(item=>{
+      const row=document.createElement("tr");
+      const values=[
+        `<strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.category)}</small>`,
+        `${item.materials.length} material(es)<small>${escapeHtml(item.description||"Sin descripción")}</small>`,
+        item.minutes?item.minutes+" min":"—",
+        `<strong>${productMoney(item.materialCost)}</strong>`,
+        item.salePrice?productMoney(item.salePrice):"—",
+        `<button class="delete-supply" type="button" data-delete-product="${item.id}">Eliminar</button>`
+      ];
+      values.forEach(value=>{const cell=document.createElement("td");cell.innerHTML=value;row.appendChild(cell);});productTable.appendChild(row);
+    });
+    document.getElementById("productCount").textContent=products.length;
+    document.getElementById("productSupplyCount").textContent=currentSupplies().length;
+    document.getElementById("productMaterialTotal").textContent=productMoney(products.reduce((sum,item)=>sum+Number(item.materialCost||0),0));
+    const dashboardCount=document.querySelector("#section-inicio .stats-grid .stat-card:nth-child(2)>strong");
+    if(dashboardCount)dashboardCount.textContent=products.length;
+  }
+  addMaterialButton.addEventListener("click",()=>addMaterialRow());
+  productForm.addEventListener("submit",event=>{
+    event.preventDefault();
+    const name=document.getElementById("productName").value.trim();
+    if(!name)return;
+    const materials=readMaterialRows();
+    const materialCost=materials.reduce((sum,item)=>sum+item.cost,0);
+    products.push({id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())),name,category:document.getElementById("productCategory").value,description:document.getElementById("productDescription").value.trim(),materials,materialCost,minutes:Number(document.getElementById("productMinutes").value)||0,salePrice:Number(document.getElementById("productSalePrice").value)||0,createdAt:new Date().toISOString()});
+    saveProducts();renderProducts();productForm.reset();materialsContainer.innerHTML="";addMaterialRow();updateProductCost();
+  });
+  productForm.addEventListener("reset",()=>setTimeout(()=>{materialsContainer.innerHTML="";addMaterialRow();updateProductCost();},0));
+  productSearch.addEventListener("input",renderProducts);
+  productTable.addEventListener("click",event=>{
+    const button=event.target.closest("[data-delete-product]");if(!button)return;
+    const item=products.find(product=>product.id===button.dataset.deleteProduct);
+    if(!item||!confirm(`¿Eliminar el producto "${item.name}"?`))return;
+    products=products.filter(product=>product.id!==item.id);saveProducts();renderProducts();
+  });
+  addMaterialRow();renderProducts();
+
   const initial = window.location.hash.replace("#","");
   showSection(labels[initial] ? initial : "inicio");
   renderSupplies(); updatePreview();
