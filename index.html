@@ -318,7 +318,15 @@
               <div><strong>Descargar respaldo</strong><p>Guarda un archivo con tus insumos, productos, pedidos, folios y configuración.</p><button class="primary-button" id="exportBackup" type="button">Descargar respaldo</button></div>
               <div><strong>Restaurar respaldo</strong><p>Selecciona un respaldo anterior. Los datos actuales de esta aplicación serán reemplazados por los del archivo.</p><button class="secondary-button" id="importBackup" type="button">Seleccionar archivo</button><input id="backupFile" type="file" accept=".json,application/json" hidden></div>
             </div>
-            <p class="backup-status" id="backupStatus" role="status">Recomendación: descarga un respaldo periódicamente y guárdalo también fuera del computador.</p>
+            <div class="drive-connection">
+              <h3>Respaldo automático en Google Drive</h3>
+              <p>Conecta la aplicación con tu carpeta de Drive. Cada cambio guardado en insumos, productos, pedidos o configuración programará una copia automática.</p>
+              <label>Dirección de Apps Script<input id="driveBackupUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec"></label>
+              <label>Clave de respaldo<input id="driveBackupToken" type="password" autocomplete="off" placeholder="Pega aquí la clave generada en Apps Script"></label>
+              <div class="settings-actions"><button class="primary-button" id="saveDriveConnection" type="button">Guardar conexión</button><button class="secondary-button" id="sendDriveBackup" type="button">Enviar respaldo ahora</button></div>
+              <small>La clave queda guardada en este navegador. No la incluyas en capturas ni la compartas.</small>
+            </div>
+            <p class="backup-status" id="backupStatus" role="status">Recomendación: conserva también una copia descargada fuera del computador. El envío a Drive debe comprobarse revisando la carpeta.</p>
           </article>
           <div class="settings-note"><strong>Almacenamiento actual:</strong> esta configuración se guarda en este navegador, igual que tus insumos, productos y pedidos. Todavía no se sincroniza con otros dispositivos.</div>
         </div>
