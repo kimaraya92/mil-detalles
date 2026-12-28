@@ -40,7 +40,7 @@
     try { const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); return Array.isArray(data) ? data : []; }
     catch { return []; }
   }
-  function saveSupplies() { localStorage.setItem(STORAGE_KEY, JSON.stringify(supplies)); }
+  function saveSupplies() { localStorage.setItem(STORAGE_KEY, JSON.stringify(supplies)); queueCloudBackup(); }
   function money(value) { return new Intl.NumberFormat("es-CL",{style:"currency",currency:"CLP",maximumFractionDigits:2}).format(value); }
   function updatePreview() {
     const qty = Number(quantityInput.value), price = Number(priceInput.value);
@@ -120,7 +120,7 @@
   const productSearch = document.getElementById("productSearch");
   let products = [];
   try { const saved = JSON.parse(localStorage.getItem(PRODUCT_KEY) || "[]"); products = Array.isArray(saved) ? saved : []; } catch { products = []; }
-  function saveProducts(){localStorage.setItem(PRODUCT_KEY,JSON.stringify(products));}
+  function saveProducts(){localStorage.setItem(PRODUCT_KEY,JSON.stringify(products));queueCloudBackup();}
   function currentSupplies(){try{const list=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");return Array.isArray(list)?list:[];}catch{return [];}}
   function productMoney(value){return new Intl.NumberFormat("es-CL",{style:"currency",currency:"CLP",maximumFractionDigits:2}).format(value||0);}
   function addMaterialRow(selectedId="",amount=""){
@@ -389,7 +389,7 @@
   writeCounter(ORDER_FOLIO_KEY,orderFolioCounter);
   writeCounter(RECEIPT_NUMBER_KEY,receiptNumberCounter);
   if(orders.some(order=>!order.folio))localStorage.setItem(ORDER_KEY,JSON.stringify(orders));
-  function saveOrders(){localStorage.setItem(ORDER_KEY,JSON.stringify(orders));}
+  function saveOrders(){localStorage.setItem(ORDER_KEY,JSON.stringify(orders));queueCloudBackup();}
   function formattedNumber(value){return String(value).padStart(4,"0");}
   function orderMoney(value){return productMoney(Number(value)||0);}
   function orderTotal(){return Math.max(0,Number(orderQuantity.value)||0)*Math.max(0,Number(orderUnitPrice.value)||0);}
@@ -553,7 +553,7 @@
   const SETTINGS_KEY="milDetalles.configuracion.v1";
   const defaultSettings={businessName:"MIL DETALLES",descriptor:"REGALOS Y CREACIONES PERSONALIZADAS",owner:"Por Kim",phone:"",email:"",instagram:"",address:"",laborRate:0,overhead:0,profit:30};
   function readSettings(){try{return {...defaultSettings,...JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}")};}catch{return {...defaultSettings};}}
-  function saveSettings(values){localStorage.setItem(SETTINGS_KEY,JSON.stringify({...readSettings(),...values}));}
+  function saveSettings(values){localStorage.setItem(SETTINGS_KEY,JSON.stringify({...readSettings(),...values}));queueCloudBackup();}
   const settings=readSettings();
   const settingsFields={settingBusinessName:"businessName",settingDescriptor:"descriptor",settingOwner:"owner",settingPhone:"phone",settingEmail:"email",settingInstagram:"instagram",settingAddress:"address",settingLaborRate:"laborRate",settingOverhead:"overhead",settingProfit:"profit"};
   Object.entries(settingsFields).forEach(([id,key])=>{const field=document.getElementById(id);if(field)field.value=settings[key]??"";});
@@ -569,12 +569,75 @@
     const status=document.getElementById("costSettingsSaved");status.textContent="Preferencias guardadas y aplicadas a la calculadora.";setTimeout(()=>status.textContent="",3000);
   });
 
+  // Respaldo automático en Google Drive mediante Google Apps Script
+  const DRIVE_URL_KEY="milDetalles.driveUrl.v1";
+  const DRIVE_TOKEN_KEY="milDetalles.driveToken.v1";
+  let cloudBackupTimer=null;
+  let cloudBackupBusy=false;
+  let cloudBackupPending=false;
+  function driveConnection(){return {url:(localStorage.getItem(DRIVE_URL_KEY)||"").trim(),token:(localStorage.getItem(DRIVE_TOKEN_KEY)||"").trim()};}
+  function queueCloudBackup(){
+    const connection=driveConnection();
+    if(!connection.url||!connection.token)return;
+    cloudBackupPending=true;
+    clearTimeout(cloudBackupTimer);
+    cloudBackupTimer=setTimeout(sendCloudBackup,2500);
+  }
+  function sendCloudBackup(){
+    const connection=driveConnection();
+    if(!connection.url||!connection.token||cloudBackupBusy)return;
+    cloudBackupBusy=true;cloudBackupPending=false;
+    try{
+      const backup={};
+      BACKUP_KEYS.forEach(key=>{const value=localStorage.getItem(key);if(value!==null)backup[key]=value;});
+      const payload={token:connection.token,backup};
+      let frame=document.getElementById("driveBackupFrame");
+      if(!frame){frame=document.createElement("iframe");frame.name="driveBackupFrame";frame.id="driveBackupFrame";frame.hidden=true;document.body.appendChild(frame);}
+      const form=document.createElement("form");
+      form.method="POST";form.action=connection.url;form.target="driveBackupFrame";form.hidden=true;
+      const field=document.createElement("input");field.type="hidden";field.name="payload";field.value=JSON.stringify(payload);
+      form.appendChild(field);document.body.appendChild(form);
+      backupStatus.textContent="Enviando copia de seguridad a Google Drive…";
+      frame.onload=()=>{
+        backupStatus.textContent="Solicitud de respaldo enviada. Revisa la carpeta de Drive para confirmar que el archivo se haya creado.";
+        cloudBackupBusy=false;
+        form.remove();
+        if(cloudBackupPending)queueCloudBackup();
+      };
+      form.submit();
+      setTimeout(()=>{if(cloudBackupBusy){cloudBackupBusy=false;form.remove();backupStatus.textContent="Se envió la solicitud. Comprueba en Drive si apareció un nuevo archivo de respaldo.";if(cloudBackupPending)queueCloudBackup();}},10000);
+    }catch(error){
+      cloudBackupBusy=false;
+      backupStatus.textContent="No se pudo enviar el respaldo: "+(error.message||"error desconocido");
+    }
+  }
+  const driveUrlInput=document.getElementById("driveBackupUrl");
+  const driveTokenInput=document.getElementById("driveBackupToken");
+  const saveDriveButton=document.getElementById("saveDriveConnection");
+  const sendDriveButton=document.getElementById("sendDriveBackup");
+  driveUrlInput.value=localStorage.getItem(DRIVE_URL_KEY)||"";
+  driveTokenInput.value=localStorage.getItem(DRIVE_TOKEN_KEY)||"";
+  saveDriveButton.addEventListener("click",()=>{
+    const url=driveUrlInput.value.trim(),token=driveTokenInput.value.trim();
+    if(url&&!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(url)){backupStatus.textContent="La dirección debe ser la URL de implementación de Apps Script terminada en /exec.";return;}
+    if(Boolean(url)!==Boolean(token)){backupStatus.textContent="Ingresa tanto la dirección como la clave de respaldo.";return;}
+    localStorage.setItem(DRIVE_URL_KEY,url);localStorage.setItem(DRIVE_TOKEN_KEY,token);
+    backupStatus.textContent=url?"Conexión guardada en este navegador. Se enviará un respaldo cuando cambies datos.":"Conexión con Drive desactivada.";
+    if(url)sendCloudBackup();
+  });
+  sendDriveButton.addEventListener("click",()=>{
+    const connection=driveConnection();
+    if(!connection.url||!connection.token){backupStatus.textContent="Primero ingresa y guarda la dirección y la clave de Apps Script.";return;}
+    sendCloudBackup();
+  });
+
   // Respaldo y restauración de los datos guardados localmente
   const BACKUP_KEYS=["milDetalles.insumos.v1","milDetalles.productos.v1","milDetalles.pedidos.v1","milDetalles.configuracion.v1","milDetalles.folioPedidos.v1","milDetalles.numeroBoletas.v1"];
   const backupStatus=document.getElementById("backupStatus");
   document.getElementById("exportBackup").addEventListener("click",()=>{
     const data={app:"MIL DETALLES",formatVersion:1,exportedAt:new Date().toISOString(),data:{}};
     BACKUP_KEYS.forEach(key=>{const value=localStorage.getItem(key);if(value!==null)data.data[key]=value;});
+    queueCloudBackup();
     const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
     const url=URL.createObjectURL(blob);const link=document.createElement("a");
     link.href=url;link.download="respaldo-mil-detalles-"+new Date().toISOString().slice(0,10)+".json";
