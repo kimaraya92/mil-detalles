@@ -35,6 +35,7 @@
   const tableBody = document.getElementById("supplyTableBody");
   const search = document.getElementById("supplySearch");
   let supplies = loadSupplies();
+  let editingSupplyId = null;
 
   function loadSupplies() {
     try { const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); return Array.isArray(data) ? data : []; }
@@ -71,7 +72,7 @@
           money(item.price),
           `<strong>${money(item.unitCost)}</strong><small>por ${escapeHtml(item.unit)}</small>`,
           escapeHtml(item.provider || "—"),
-          `<button class="delete-supply" type="button" data-delete="${item.id}" aria-label="Eliminar ${escapeHtml(item.name)}">Eliminar</button>`
+          `<div class="supply-row-actions"><button class="edit-supply" type="button" data-edit="${item.id}" aria-label="Editar ${escapeHtml(item.name)}">Editar</button><button class="delete-supply" type="button" data-delete="${item.id}" aria-label="Eliminar ${escapeHtml(item.name)}">Eliminar</button></div>`
         ];
         cells.forEach(value => {const cell=document.createElement("td");cell.innerHTML=value;row.appendChild(cell);});
         tableBody.appendChild(row);
@@ -86,26 +87,63 @@
   function escapeHtml(value) {
     return String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
   }
+  const supplySubmitButton=form.querySelector('button[type="submit"]');
+  const cancelSupplyEdit=document.getElementById("cancelSupplyEdit");
+  function stopSupplyEdit(resetForm=true){
+    editingSupplyId=null;
+    supplySubmitButton.textContent="＋ Guardar insumo";
+    cancelSupplyEdit.hidden=true;
+    if(resetForm)form.reset();
+    updatePreview();
+  }
+  function startSupplyEdit(item){
+    editingSupplyId=item.id;
+    nameInput.value=item.name||"";
+    categoryInput.value=item.category||"Otros";
+    providerInput.value=item.provider||"";
+    formatInput.value=item.format||"";
+    quantityInput.value=item.quantity??"";
+    unitInput.value=item.unit||"unidad(es)";
+    priceInput.value=item.price??"";
+    notesInput.value=item.notes||"";
+    supplySubmitButton.textContent="Guardar cambios";
+    cancelSupplyEdit.hidden=false;
+    updatePreview();
+    form.scrollIntoView({behavior:"smooth",block:"start"});
+    nameInput.focus({preventScroll:true});
+  }
   form.addEventListener("submit", event => {
     event.preventDefault();
-    const quantity = Number(quantityInput.value), price = Number(priceInput.value);
-    if (!nameInput.value.trim() || !formatInput.value.trim() || quantity <= 0 || price <= 0) return;
-    supplies.push({
-      id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())),
+    const quantity=Number(quantityInput.value),price=Number(priceInput.value);
+    if(!nameInput.value.trim()||!formatInput.value.trim()||quantity<=0||price<=0)return;
+    const values={
       name:nameInput.value.trim(),category:categoryInput.value,provider:providerInput.value.trim(),
       format:formatInput.value.trim(),quantity,unit:unitInput.value,price,unitCost:price/quantity,
-      notes:notesInput.value.trim(),createdAt:new Date().toISOString()
-    });
-    saveSupplies(); renderSupplies(); form.reset(); updatePreview();
-    nameInput.focus();
+      notes:notesInput.value.trim()
+    };
+    if(editingSupplyId){
+      const index=supplies.findIndex(item=>item.id===editingSupplyId);
+      if(index>=0)supplies[index]={...supplies[index],...values,updatedAt:new Date().toISOString()};
+    }else{
+      supplies.push({...values,id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())),createdAt:new Date().toISOString()});
+    }
+    saveSupplies();renderSupplies();stopSupplyEdit();nameInput.focus();
   });
-  form.addEventListener("reset", () => setTimeout(updatePreview,0));
-  tableBody.addEventListener("click", event => {
-    const button = event.target.closest("[data-delete]");
-    if (!button) return;
-    const item = supplies.find(supply => supply.id === button.dataset.delete);
-    if (!item || !confirm(`¿Eliminar el insumo "${item.name}"?`)) return;
-    supplies = supplies.filter(supply => supply.id !== item.id); saveSupplies(); renderSupplies();
+  form.addEventListener("reset",()=>setTimeout(()=>{if(editingSupplyId)stopSupplyEdit(false);updatePreview();},0));
+  cancelSupplyEdit.addEventListener("click",()=>stopSupplyEdit());
+  tableBody.addEventListener("click",event=>{
+    const editButton=event.target.closest("[data-edit]");
+    if(editButton){
+      const item=supplies.find(supply=>supply.id===editButton.dataset.edit);
+      if(item)startSupplyEdit(item);
+      return;
+    }
+    const button=event.target.closest("[data-delete]");
+    if(!button)return;
+    const item=supplies.find(supply=>supply.id===button.dataset.delete);
+    if(!item||!confirm("¿Eliminar el insumo \""+item.name+"\"?"))return;
+    if(editingSupplyId===item.id)stopSupplyEdit();
+    supplies=supplies.filter(supply=>supply.id!==item.id);saveSupplies();renderSupplies();
   });
   search.addEventListener("input",renderSupplies);
 
