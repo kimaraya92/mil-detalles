@@ -97,3 +97,27 @@ button{font:inherit;cursor:pointer}
 .product-badge{display:inline-block;padding:4px 7px;border-radius:7px;background:#e5f8f5;color:#238d86;font-size:9px}
 @media(max-width:950px){.product-form{grid-template-columns:1fr}}
 @media(max-width:720px){.product-form-panel,.product-list-panel{padding:16px}.materials-heading{align-items:flex-start;flex-direction:column}.product-material-row{grid-template-columns:1fr 1fr}.product-material-row label:first-child{grid-column:1/-1}.remove-material{grid-column:1/-1}}
+
+
+/* Calculadora de costos */
+.calculator-panel{padding:22px;margin-bottom:17px}
+.calculator-label{display:flex;flex-direction:column;gap:7px;font-size:11px;font-weight:600;color:#5c5060;max-width:650px}
+.calculator-label input,.calculator-label select{width:100%;border:1px solid #e9e1eb;border-radius:9px;background:#fff;padding:11px 12px;color:var(--ink);font:inherit;font-size:12px;outline:none}
+.calculator-label input:focus,.calculator-label select:focus{border-color:var(--violet);box-shadow:0 0 0 3px #8860c715}
+.calculator-label small{font-size:10px;font-weight:400;color:#988e9b;line-height:1.5}
+.calculator-help{font-size:10px;color:#9b919e;margin:12px 0 0}
+.calculator-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.calculator-inputs .calculator-label{max-width:none}
+.calculator-results{padding:24px;background:#fff;border:1px solid #eadfee;border-radius:17px;box-shadow:var(--shadow)}
+.results-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.results-title h2{font-family:"Playfair Display",serif;font-size:22px;margin:5px 0 0}
+.result-tag{font-size:10px;color:#7756a8;background:#f0eafa;border-radius:20px;padding:6px 10px}
+.result-main{margin:19px 0;padding:22px;border-radius:14px;background:linear-gradient(110deg,#fff0f7,#f0eafa 58%,#e9f9f7);display:flex;flex-direction:column;gap:6px}
+.result-main span{font-size:12px;color:#756779}.result-main strong{font-family:"Playfair Display",serif;font-size:34px;color:#a82b77}.result-main small{font-size:10px;color:#8c7d91}
+.result-breakdown{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px}
+.result-breakdown>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #f0eaf1;font-size:11px;color:#786d7d}
+.result-breakdown strong{font-size:12px;color:#3e3145;text-align:right}
+.result-breakdown .result-total{border-top:1px solid #e6dce9;margin-top:5px;padding-top:15px;font-weight:700}
+.result-breakdown .result-total strong{color:#b52c7b;font-size:14px}
+.calculator-actions{margin-top:18px}
+@media(max-width:720px){.calculator-panel,.calculator-results{padding:16px}.calculator-inputs,.result-breakdown{grid-template-columns:1fr}.result-main strong{font-size:29px}}
