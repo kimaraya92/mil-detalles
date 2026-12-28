@@ -124,7 +124,7 @@
               <label>Precio total de compra (CLP) *<input id="supplyPrice" name="price" type="number" min="1" step="1" required placeholder="Ej. 5000"></label>
               <label class="full-field">Observaciones<textarea id="supplyNotes" name="notes" rows="2" maxlength="180" placeholder="Color, medida, gramaje u otro detalle (opcional)"></textarea></label>
               <div class="cost-preview full-field"><span>Tu costo por unidad de medida</span><strong id="unitCostPreview">$0</strong><small id="costFormula">Ingresa el contenido y el precio para calcularlo automáticamente.</small></div>
-              <div class="form-actions full-field"><button class="button button-primary" type="submit">＋ Guardar insumo</button><button class="button button-quiet" type="reset">Limpiar</button></div>
+              <div class="form-actions full-field"><button class="button button-primary" type="submit">＋ Guardar insumo</button><button class="button button-quiet" type="reset">Limpiar</button><button class="button button-quiet" id="cancelSupplyEdit" type="button" hidden>Cancelar edición</button></div>
             </form>
           </div>
           <div class="panel supply-list-panel">
