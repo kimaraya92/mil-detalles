@@ -133,7 +133,36 @@
             <p class="storage-note">Los registros se guardan en este navegador y en este dispositivo. Todavía no se sincronizan entre equipos.</p>
           </div>
         </section>
-        <section class="page-section placeholder-section" id="section-productos"><div class="module-header"><span class="module-icon aqua">✿</span><div><span class="eyebrow">TUS CREACIONES</span><h1>Productos</h1><p>Construye la ficha de cada producto con sus materiales y tiempos de elaboración.</p></div></div><div class="empty-state"><span>✿</span><h2>Diseñemos tu ficha de producto</h2><p>Próximamente podrás asociar insumos, cantidades, procesos y fotografías.</p><button class="button button-primary" disabled>Módulo en preparación</button></div></section>
+        <section class="page-section placeholder-section" id="section-productos">
+          <div class="module-header"><span class="module-icon aqua">✿</span><div><span class="eyebrow">TUS CREACIONES</span><h1>Productos</h1><p>Crea fichas de tus productos y asocia los insumos que necesitas para fabricarlos.</p></div></div>
+          <div class="inventory-summary">
+            <article class="inventory-mini"><span>Productos creados</span><strong id="productCount">0</strong></article>
+            <article class="inventory-mini"><span>Insumos disponibles</span><strong id="productSupplyCount">0</strong></article>
+            <article class="inventory-mini"><span>Costo de materiales registrado</span><strong id="productMaterialTotal">$0</strong></article>
+          </div>
+          <div class="panel product-form-panel">
+            <div class="panel-heading"><div><span class="eyebrow">NUEVA FICHA</span><h2>Crear producto</h2></div><span class="form-required">* Campos obligatorios</span></div>
+            <form id="productForm" class="product-form">
+              <label>Nombre del producto *<input id="productName" required maxlength="90" placeholder="Ej. Tazón personalizado"></label>
+              <label>Categoría<select id="productCategory"><option>Regalos personalizados</option><option>Agendas y papelería</option><option>Impresión y stickers</option><option>Sublimación</option><option>DTF</option><option>Acrílicos y MDF</option><option>Textil</option><option>Empaques</option><option>Otros</option></select></label>
+              <label class="full-field">Descripción<textarea id="productDescription" rows="2" maxlength="220" placeholder="Describe el producto, sus características o personalización."></textarea></label>
+              <div class="materials-area full-field">
+                <div class="materials-heading"><div><strong>Materiales e insumos</strong><small>Selecciona los insumos registrados y la cantidad que utilizas para fabricar una unidad.</small></div><button class="button button-quiet" id="addMaterial" type="button">＋ Agregar material</button></div>
+                <div id="productMaterials" class="product-materials"></div>
+                <div class="materials-total"><span>Costo de materiales por producto</span><strong id="productCostPreview">$0</strong></div>
+                <p id="materialsHelp" class="materials-help">Primero registra insumos en el módulo Insumos para poder asociarlos a tus productos.</p>
+              </div>
+              <label>Tiempo de elaboración (minutos)<input id="productMinutes" type="number" min="0" step="1" placeholder="Ej. 30"></label>
+              <label>Precio de venta (opcional)<input id="productSalePrice" type="number" min="0" step="1" placeholder="Ej. 8990"></label>
+              <div class="form-actions full-field"><button class="button button-primary" type="submit">＋ Guardar producto</button><button class="button button-quiet" type="reset">Limpiar</button></div>
+            </form>
+          </div>
+          <div class="panel product-list-panel">
+            <div class="list-heading"><div><span class="eyebrow">TUS FICHAS DE PRODUCTO</span><h2>Productos creados</h2></div><input id="productSearch" class="search-input" type="search" placeholder="Buscar producto..."></div>
+            <div class="table-wrap"><table class="supply-table product-table"><thead><tr><th>Producto</th><th>Materiales</th><th>Tiempo</th><th>Costo materiales</th><th>Precio venta</th><th></th></tr></thead><tbody id="productTableBody"><tr><td colspan="6" class="table-empty">Aún no has creado productos.</td></tr></tbody></table></div>
+            <p class="storage-note">Los productos se guardan en este navegador. El costo mostrado considera los materiales registrados; la mano de obra y otros gastos se incorporarán en la calculadora de costos.</p>
+          </div>
+        </section>
         <section class="page-section placeholder-section" id="section-costos"><div class="module-header"><span class="module-icon violet">▦</span><div><span class="eyebrow">PRECIO Y RENTABILIDAD</span><h1>Calculadora de costos</h1><p>Calcula cuánto cuesta producir y cuánto deberías cobrar.</p></div></div><div class="empty-state"><span>▦</span><h2>Precios calculados con claridad</h2><p>Incorporaremos materiales, mano de obra, gastos indirectos, margen y utilidad.</p><button class="button button-primary" disabled>Calculadora en preparación</button></div></section>
         <section class="page-section placeholder-section" id="section-catalogo"><div class="module-header"><span class="module-icon gold">▧</span><div><span class="eyebrow">VITRINA PARA TUS CLIENTES</span><h1>Catálogo</h1><p>Prepara una presentación atractiva de tus productos y precios de venta.</p></div></div><div class="empty-state"><span>▧</span><h2>Tu catálogo de creaciones</h2><p>Podrás mostrar fotografías, descripciones y precios sin exponer tus costos internos.</p><button class="button button-primary" disabled>Catálogo en preparación</button></div></section>
         <section class="page-section placeholder-section" id="section-pedidos"><div class="module-header"><span class="module-icon pink">▤</span><div><span class="eyebrow">ORGANIZACIÓN DEL TRABAJO</span><h1>Pedidos</h1><p>Organiza encargos, fechas de entrega y estados de producción.</p></div></div><div class="empty-state"><span>▤</span><h2>Ordenemos tus pedidos</h2><p>Este módulo se incorporará después de construir el catálogo y los productos.</p><button class="button button-primary" disabled>Pedidos en preparación</button></div></section>
