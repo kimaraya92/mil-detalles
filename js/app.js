@@ -192,6 +192,11 @@
   }
   function updateProductCost(){
     const chosen=readMaterialRows();const total=chosen.reduce((sum,item)=>sum+item.cost,0);
+    const labelSupply=currentSupplies().find(item=>item.id===document.getElementById("productLabelSupply").value);
+    const labelsYield=Math.max(1,Number(document.getElementById("productLabelsYield").value)||1);
+    const labelsPerUnit=Math.max(0,Number(document.getElementById("productLabelsPerUnit").value)||0);
+    const labelCost=labelSupply?(Number(labelSupply.unitCost)/labelsYield)*labelsPerUnit:0;
+    document.getElementById("productLabelCost").textContent=productMoney(labelCost);
     productPreview.textContent=productMoney(total);
     const assignedPackaging=packagings.find(item=>item.id===document.getElementById("productPackaging").value);
     document.getElementById("productPackagingCost").textContent="Costo de empaque: "+productMoney(assignedPackaging?assignedPackaging.unitCost:0);
@@ -229,7 +234,12 @@
     const materialCost=materials.reduce((sum,item)=>sum+item.cost,0);
     const packagingId=document.getElementById("productPackaging").value;
     const selectedPackaging=packagings.find(item=>item.id===packagingId)||null;
-    products.push({id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())),name,category:document.getElementById("productCategory").value,description:document.getElementById("productDescription").value.trim(),materials,materialCost,packagingId:packagingId||"",packagingCost:selectedPackaging?Number(selectedPackaging.unitCost)||0:0,minutes:Number(document.getElementById("productMinutes").value)||0,salePrice:Number(document.getElementById("productSalePrice").value)||0,createdAt:new Date().toISOString()});
+    const labelSupply=currentSupplies().find(item=>item.id===document.getElementById("productLabelSupply").value);
+    const labelYield=Math.max(1,Number(document.getElementById("productLabelsYield").value)||1);
+    const labelsPerUnit=Math.max(0,Number(document.getElementById("productLabelsPerUnit").value)||0);
+    const labelCost=labelSupply?(Number(labelSupply.unitCost)/labelYield)*labelsPerUnit:0;
+    const presentations=readProductPresentations(materialCost+labelCost+(selectedPackaging?Number(selectedPackaging.unitCost)||0:0));
+    products.push({id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())),name,category:document.getElementById("productCategory").value,description:document.getElementById("productDescription").value.trim(),materials,materialCost,packagingId:packagingId||"",packagingCost:selectedPackaging?Number(selectedPackaging.unitCost)||0:0,labelSupplyId:labelSupply?labelSupply.id:"",labelsYield:labelYield,labelsPerUnit,labelCost,presentations,minutes:Number(document.getElementById("productMinutes").value)||0,salePrice:Number(document.getElementById("productSalePrice").value)||0,createdAt:new Date().toISOString()});
     saveProducts();renderProducts();productForm.reset();materialsContainer.innerHTML="";addMaterialRow();updateProductCost();
   });
   productForm.addEventListener("reset",()=>setTimeout(()=>{materialsContainer.innerHTML="";addMaterialRow();updateProductCost();},0));
@@ -241,6 +251,14 @@
     products=products.filter(product=>product.id!==item.id);saveProducts();renderProducts();
   });
   addMaterialRow();renderProducts();
+  // Etiquetas y presentaciones configurables por producto.
+  const labelSupplySelect=document.getElementById("productLabelSupply");
+  function refreshLabelSupplies(){const selected=labelSupplySelect.value;labelSupplySelect.innerHTML="<option value=\"\">Sin etiquetas</option>";currentSupplies().forEach(item=>{const option=document.createElement("option");option.value=item.id;option.textContent=item.name+" · "+productMoney(item.unitCost)+"/"+item.unit;labelSupplySelect.appendChild(option);});labelSupplySelect.value=selected;}
+  function addProductPresentation(quantity="",price=""){const row=document.createElement("div");row.className="product-material-row presentation-row";const qLabel=document.createElement("label");qLabel.textContent="Unidades en la presentación";const q=document.createElement("input");q.type="number";q.min="1";q.step="1";q.value=quantity;q.className="presentation-quantity";qLabel.appendChild(q);const pLabel=document.createElement("label");pLabel.textContent="Precio de venta (CLP)";const p=document.createElement("input");p.type="number";p.min="0";p.step="1";p.value=price;p.className="presentation-price";pLabel.appendChild(p);const cost=document.createElement("span");cost.className="presentation-cost";cost.textContent="Costo: $0";const remove=document.createElement("button");remove.type="button";remove.className="remove-material";remove.textContent="Quitar";remove.addEventListener("click",()=>row.remove());row.append(qLabel,pLabel,cost,remove);document.getElementById("productPresentations").appendChild(row);const update=()=>{const base=Number(productPreview.textContent.replace(/[^0-9,.-]/g,"").replace(/\./g,"").replace(",", "."))||0;cost.textContent="Completa el producto para calcular";};q.addEventListener("input",update);p.addEventListener("input",update);}
+  function readProductPresentations(unitCost){return [...document.querySelectorAll("#productPresentations .presentation-row")].map(row=>({quantity:Math.max(1,Number(row.querySelector(".presentation-quantity").value)||1),salePrice:Math.max(0,Number(row.querySelector(".presentation-price").value)||0),unitCost:unitCost*Math.max(1,Number(row.querySelector(".presentation-quantity").value)||1)}));}
+  document.getElementById("addProductPresentation").addEventListener("click",()=>addProductPresentation());
+  [labelSupplySelect,document.getElementById("productLabelsYield"),document.getElementById("productLabelsPerUnit")].forEach(input=>input.addEventListener("input",updateProductCost));
+  refreshLabelSupplies();addProductPresentation();
   // Módulo de empaques reutilizables.
   try{const data=JSON.parse(localStorage.getItem(PACKAGING_KEY)||"[]");packagings=Array.isArray(data)?data:[];}catch{packagings=[];}
   const packagingForm=document.getElementById("packagingForm");
@@ -318,16 +336,19 @@
     }
     help.textContent=`Producto seleccionado: ${selectedCostProduct.name}. Tiempo registrado: ${selectedCostProduct.minutes||0} minutos.`;
     const materials=calculateCurrentMaterialCost(selectedCostProduct);
+    const packaging=Number(selectedCostProduct.packagingCost)||0;
+    const labels=Number(selectedCostProduct.labelCost)||0;
+    const materialsWithExtras=materials+packaging+labels;
     const labor=(Number(selectedCostProduct.minutes||0)/60)*Math.max(0,Number(laborRateInput.value)||0);
-    const overheadBase=materials+labor;
+    const overheadBase=materialsWithExtras+labor;
     const overhead=overheadBase*(Math.max(0,Number(overheadRateInput.value)||0)/100);
-    const total=materials+labor+overhead;
+    const total=materialsWithExtras+labor+overhead;
     const rate=Math.min(95,Math.max(0,Number(profitRateInput.value)||0));
     let price=total;
     if(priceMethodSelect.value==="margin"&&rate>0)price=total/(1-rate/100);
     else if(priceMethodSelect.value==="markup")price=total*(1+rate/100);
     const profit=price-total;
-    document.getElementById("resultMaterials").textContent=productMoney(materials);
+    document.getElementById("resultMaterials").textContent=productMoney(materialsWithExtras);
     document.getElementById("resultLabor").textContent=productMoney(labor);
     document.getElementById("resultOverhead").textContent=productMoney(overhead);
     document.getElementById("resultTotal").textContent=productMoney(total);
@@ -336,7 +357,7 @@
     document.getElementById("resultExistingPrice").textContent=selectedCostProduct.salePrice?productMoney(selectedCostProduct.salePrice):"Sin registrar";
     methodHelp.textContent=priceMethodSelect.value==="markup"?"El porcentaje se suma directamente al costo total.":"El porcentaje representa la ganancia como parte del precio final.";
     document.getElementById("priceExplanation").textContent=priceMethodSelect.value==="markup"?`Costo total + ${rate}% de recargo.`:`Precio calculado para obtener un margen de ${rate}% sobre la venta.`;
-    latestCostResult={productId:selectedCostProduct.id,materials,labor,overhead,total,price,profit};
+    latestCostResult={productId:selectedCostProduct.id,materials:materialsWithExtras,labor,overhead,total,price,profit};
     savePriceButton.disabled=false;
   }
   [laborRateInput,overheadRateInput,profitRateInput,priceMethodSelect].forEach(input=>input.addEventListener("input",updateCostCalculation));
