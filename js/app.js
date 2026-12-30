@@ -6,7 +6,7 @@
   const sidebar = document.getElementById("sidebar");
   const scrim = document.getElementById("sidebarScrim");
   const mobileMenu = document.getElementById("mobileMenu");
-  const labels = {inicio:"Inicio",insumos:"Insumos",productos:"Productos",costos:"Calculadora de costos",catalogo:"Catálogo",pedidos:"Pedidos",informes:"Informes",configuracion:"Configuración"};
+  const labels = {inicio:"Inicio",insumos:"Insumos",productos:"Productos",empaques:"Empaques",costos:"Calculadora de costos",catalogo:"Catálogo",pedidos:"Pedidos",informes:"Informes",configuracion:"Configuración"};
 
   function showSection(name) {
     sections.forEach(section => section.classList.toggle("active", section.id === `section-${name}`));
@@ -149,6 +149,7 @@
 
   // Fichas de productos y asociación con el inventario de insumos
   const PRODUCT_KEY = "milDetalles.productos.v1";
+  const PACKAGING_KEY = "milDetalles.empaques.v1";
   const productForm = document.getElementById("productForm");
   const materialsContainer = document.getElementById("productMaterials");
   const addMaterialButton = document.getElementById("addMaterial");
@@ -161,7 +162,7 @@
   function saveProducts(){localStorage.setItem(PRODUCT_KEY,JSON.stringify(products));queueCloudBackup();}
   function currentSupplies(){try{const list=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");return Array.isArray(list)?list:[];}catch{return [];}}
   function productMoney(value){return new Intl.NumberFormat("es-CL",{style:"currency",currency:"CLP",maximumFractionDigits:2}).format(value||0);}
-  function addMaterialRow(selectedId="",amount=""){
+  function addMaterialRow(selectedId="",amount="",yieldCount="1"){
     const suppliesNow=currentSupplies();
     const row=document.createElement("div");row.className="product-material-row";
     const label=document.createElement("label");label.textContent="Insumo";
@@ -171,9 +172,11 @@
     select.value=selectedId;label.appendChild(select);
     const quantityLabel=document.createElement("label");quantityLabel.textContent="Cantidad utilizada";
     const quantity=document.createElement("input");quantity.type="number";quantity.min="0.0001";quantity.step="any";quantity.placeholder="Ej. 1";quantity.className="material-quantity";quantity.value=amount;quantityLabel.appendChild(quantity);
+    const yieldLabel=document.createElement("label");yieldLabel.textContent="Unidades obtenidas";
+    const yieldInput=document.createElement("input");yieldInput.type="number";yieldInput.min="1";yieldInput.step="1";yieldInput.value=yieldCount;yieldInput.className="material-yield";yieldLabel.appendChild(yieldInput);
     const remove=document.createElement("button");remove.type="button";remove.className="remove-material";remove.textContent="Quitar";remove.addEventListener("click",()=>{row.remove();updateProductCost();});
-    row.append(label,quantityLabel,remove);materialsContainer.appendChild(row);
-    select.addEventListener("change",updateProductCost);quantity.addEventListener("input",updateProductCost);
+    row.append(label,quantityLabel,yieldLabel,remove);materialsContainer.appendChild(row);
+    select.addEventListener("change",updateProductCost);quantity.addEventListener("input",updateProductCost);yieldInput.addEventListener("input",updateProductCost);
     updateProductCost();
   }
   function readMaterialRows(){
@@ -181,13 +184,16 @@
     return [...materialsContainer.querySelectorAll(".product-material-row")].map(row=>{
       const id=row.querySelector(".material-select").value;
       const amount=Number(row.querySelector(".material-quantity").value);
+      const yieldCount=Math.max(1,Number(row.querySelector(".material-yield")?.value)||1);
       const supply=list.find(item=>item.id===id);
-      return supply&&amount>0?{supplyId:supply.id,name:supply.name,unit:supply.unit,quantity:amount,unitCost:Number(supply.unitCost),cost:amount*Number(supply.unitCost)}:null;
+      return supply&&amount>0?{supplyId:supply.id,name:supply.name,unit:supply.unit,quantity:amount,yieldCount,unitCost:Number(supply.unitCost),cost:amount*Number(supply.unitCost)/yieldCount}:null;
     }).filter(Boolean);
   }
   function updateProductCost(){
     const chosen=readMaterialRows();const total=chosen.reduce((sum,item)=>sum+item.cost,0);
     productPreview.textContent=productMoney(total);
+    const assignedPackaging=packagings.find(item=>item.id===document.getElementById("productPackaging").value);
+    document.getElementById("productPackagingCost").textContent="Costo de empaque: "+productMoney(assignedPackaging?assignedPackaging.unitCost:0);
     productHelp.textContent=currentSupplies().length?"El costo se calcula usando el costo unitario de cada insumo.":"Primero registra insumos en el módulo Insumos para poder asociarlos a tus productos.";
   }
   function renderProducts(){
@@ -220,7 +226,9 @@
     if(!name)return;
     const materials=readMaterialRows();
     const materialCost=materials.reduce((sum,item)=>sum+item.cost,0);
-    products.push({id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())),name,category:document.getElementById("productCategory").value,description:document.getElementById("productDescription").value.trim(),materials,materialCost,minutes:Number(document.getElementById("productMinutes").value)||0,salePrice:Number(document.getElementById("productSalePrice").value)||0,createdAt:new Date().toISOString()});
+    const packagingId=document.getElementById("productPackaging").value;
+    const selectedPackaging=packagings.find(item=>item.id===packagingId)||null;
+    products.push({id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())),name,category:document.getElementById("productCategory").value,description:document.getElementById("productDescription").value.trim(),materials,materialCost,packagingId:packagingId||"",packagingCost:selectedPackaging?Number(selectedPackaging.unitCost)||0:0,minutes:Number(document.getElementById("productMinutes").value)||0,salePrice:Number(document.getElementById("productSalePrice").value)||0,createdAt:new Date().toISOString()});
     saveProducts();renderProducts();productForm.reset();materialsContainer.innerHTML="";addMaterialRow();updateProductCost();
   });
   productForm.addEventListener("reset",()=>setTimeout(()=>{materialsContainer.innerHTML="";addMaterialRow();updateProductCost();},0));
@@ -232,6 +240,37 @@
     products=products.filter(product=>product.id!==item.id);saveProducts();renderProducts();
   });
   addMaterialRow();renderProducts();
+  // Módulo de empaques reutilizables.
+  let packagings=[];
+  try{const data=JSON.parse(localStorage.getItem(PACKAGING_KEY)||"[]");packagings=Array.isArray(data)?data:[];}catch{packagings=[];}
+  const packagingForm=document.getElementById("packagingForm");
+  const packagingMaterials=document.getElementById("packagingMaterials");
+  const packagingSelect=document.getElementById("productPackaging");
+  function savePackagings(){localStorage.setItem(PACKAGING_KEY,JSON.stringify(packagings));queueCloudBackup();}
+  function addPackagingMaterialRow(selectedId="",amount=""){
+    const row=document.createElement("div");row.className="product-material-row";
+    const label=document.createElement("label");label.textContent="Insumo";
+    const select=document.createElement("select");select.className="packaging-material-select";
+    const empty=document.createElement("option");empty.value="";empty.textContent=currentSupplies().length?"Selecciona un insumo":"No hay insumos registrados";select.appendChild(empty);
+    currentSupplies().forEach(item=>{const option=document.createElement("option");option.value=item.id;option.textContent=`${item.name} · ${productMoney(item.unitCost)}/${item.unit}`;select.appendChild(option);});
+    select.value=selectedId;label.appendChild(select);
+    const qtyLabel=document.createElement("label");qtyLabel.textContent="Cantidad utilizada";
+    const qty=document.createElement("input");qty.type="number";qty.min="0.0001";qty.step="any";qty.value=amount;qty.className="packaging-material-quantity";qtyLabel.appendChild(qty);
+    const remove=document.createElement("button");remove.type="button";remove.className="remove-material";remove.textContent="Quitar";remove.addEventListener("click",()=>{row.remove();updatePackagingCost();});
+    row.append(label,qtyLabel,remove);packagingMaterials.appendChild(row);select.addEventListener("change",updatePackagingCost);qty.addEventListener("input",updatePackagingCost);updatePackagingCost();
+  }
+  function readPackagingMaterials(){return [...packagingMaterials.querySelectorAll(".product-material-row")].map(row=>{const supply=currentSupplies().find(item=>item.id===row.querySelector(".packaging-material-select").value);const quantity=Number(row.querySelector(".packaging-material-quantity").value);return supply&&quantity>0?{supplyId:supply.id,name:supply.name,unit:supply.unit,quantity,unitCost:Number(supply.unitCost),cost:quantity*Number(supply.unitCost)}:null;}).filter(Boolean);}
+  function updatePackagingCost(){const total=readPackagingMaterials().reduce((sum,item)=>sum+item.cost,0);const count=Math.max(1,Number(document.getElementById("packagingYield").value)||1);document.getElementById("packagingTotalCost").textContent=productMoney(total);document.getElementById("packagingUnitCost").textContent=productMoney(total/count);}
+  function refreshPackagingSelect(){const selected=packagingSelect.value;packagingSelect.innerHTML="<option value=\"\">Sin empaque</option>";packagings.forEach(item=>{const option=document.createElement("option");option.value=item.id;option.textContent=item.name+" · "+productMoney(item.unitCost)+" c/u";packagingSelect.appendChild(option);});packagingSelect.value=selected;updateProductCost();}
+  function renderPackagings(){const term=document.getElementById("packagingSearch").value.trim().toLocaleLowerCase("es-CL");const list=packagings.filter(item=>item.name.toLocaleLowerCase("es-CL").includes(term));const body=document.getElementById("packagingTableBody");body.innerHTML="";if(!list.length){const row=document.createElement("tr"),cell=document.createElement("td");cell.colSpan=6;cell.className="table-empty";cell.textContent=packagings.length?"No hay coincidencias.":"Aún no has creado empaques.";row.appendChild(cell);body.appendChild(row);}list.forEach(item=>{const row=document.createElement("tr");const vals=[`<strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.description||"")}</small>`,(item.materials||[]).length+" material(es)",item.yieldCount,productMoney(item.totalCost),"<strong>"+productMoney(item.unitCost)+"</strong>",`<button class="delete-supply" type="button" data-delete-packaging="${item.id}">Eliminar</button>`];vals.forEach(value=>{const cell=document.createElement("td");cell.innerHTML=value;row.appendChild(cell);});body.appendChild(row);});refreshPackagingSelect();}
+  document.getElementById("addPackagingMaterial").addEventListener("click",()=>addPackagingMaterialRow());
+  document.getElementById("packagingYield").addEventListener("input",updatePackagingCost);
+  packagingForm.addEventListener("submit",event=>{event.preventDefault();const name=document.getElementById("packagingName").value.trim();if(!name)return;const materials=readPackagingMaterials();const totalCost=materials.reduce((sum,item)=>sum+item.cost,0);const yieldCount=Math.max(1,Number(document.getElementById("packagingYield").value)||1);packagings.push({id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())),name,description:document.getElementById("packagingDescription").value.trim(),materials,yieldCount,totalCost,unitCost:totalCost/yieldCount,createdAt:new Date().toISOString()});savePackagings();renderPackagings();packagingForm.reset();packagingMaterials.innerHTML="";addPackagingMaterialRow();});
+  packagingForm.addEventListener("reset",()=>setTimeout(()=>{packagingMaterials.innerHTML="";addPackagingMaterialRow();updatePackagingCost();},0));
+  document.getElementById("packagingSearch").addEventListener("input",renderPackagings);
+  document.getElementById("packagingTableBody").addEventListener("click",event=>{const button=event.target.closest("[data-delete-packaging]");if(!button)return;const item=packagings.find(entry=>entry.id===button.dataset.deletePackaging);if(!item||!confirm("¿Eliminar el empaque "+item.name+"?"))return;packagings=packagings.filter(entry=>entry.id!==item.id);savePackagings();renderPackagings();});
+  packagingSelect.addEventListener("change",updateProductCost);
+  addPackagingMaterialRow();renderPackagings();
 
 
   // Calculadora de costos basada en fichas de productos e insumos
@@ -262,7 +301,7 @@
     return (product.materials||[]).reduce((sum,material)=>{
       const current=stock.find(item=>item.id===material.supplyId);
       const unitCost=current?Number(current.unitCost):Number(material.unitCost||0);
-      return sum+Number(material.quantity||0)*unitCost;
+      return sum+(Number(material.quantity||0)*unitCost)/Math.max(1,Number(material.yieldCount)||1);
     },0);
   }
   function updateCostCalculation(){
@@ -670,7 +709,7 @@
   });
 
   // Respaldo y restauración de los datos guardados localmente
-  const BACKUP_KEYS=["milDetalles.insumos.v1","milDetalles.productos.v1","milDetalles.pedidos.v1","milDetalles.configuracion.v1","milDetalles.folioPedidos.v1","milDetalles.numeroBoletas.v1"];
+  const BACKUP_KEYS=["milDetalles.insumos.v1","milDetalles.productos.v1","milDetalles.empaques.v1","milDetalles.pedidos.v1","milDetalles.configuracion.v1","milDetalles.folioPedidos.v1","milDetalles.numeroBoletas.v1"];
   const backupStatus=document.getElementById("backupStatus");
   document.getElementById("exportBackup").addEventListener("click",()=>{
     const data={app:"MIL DETALLES",formatVersion:1,exportedAt:new Date().toISOString(),data:{}};
