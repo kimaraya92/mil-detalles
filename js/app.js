@@ -150,6 +150,7 @@
   // Fichas de productos y asociación con el inventario de insumos
   const PRODUCT_KEY = "milDetalles.productos.v1";
   const PACKAGING_KEY = "milDetalles.empaques.v1";
+  let packagings=[];
   const productForm = document.getElementById("productForm");
   const materialsContainer = document.getElementById("productMaterials");
   const addMaterialButton = document.getElementById("addMaterial");
@@ -241,7 +242,6 @@
   });
   addMaterialRow();renderProducts();
   // Módulo de empaques reutilizables.
-  let packagings=[];
   try{const data=JSON.parse(localStorage.getItem(PACKAGING_KEY)||"[]");packagings=Array.isArray(data)?data:[];}catch{packagings=[];}
   const packagingForm=document.getElementById("packagingForm");
   const packagingMaterials=document.getElementById("packagingMaterials");
