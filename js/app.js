@@ -29,6 +29,7 @@
   const quantityInput = document.getElementById("supplyQuantity");
   const unitInput = document.getElementById("supplyUnit");
   const priceInput = document.getElementById("supplyPrice");
+  const shippingInput = document.getElementById("supplyShipping");
   const notesInput = document.getElementById("supplyNotes");
   const preview = document.getElementById("unitCostPreview");
   const formula = document.getElementById("costFormula");
@@ -44,16 +45,17 @@
   function saveSupplies() { localStorage.setItem(STORAGE_KEY, JSON.stringify(supplies)); queueCloudBackup(); }
   function money(value) { return new Intl.NumberFormat("es-CL",{style:"currency",currency:"CLP",maximumFractionDigits:2}).format(value); }
   function updatePreview() {
-    const qty = Number(quantityInput.value), price = Number(priceInput.value);
+    const qty = Number(quantityInput.value), price = Number(priceInput.value), shipping = Math.max(0,Number(shippingInput.value)||0);
     if (qty > 0 && price > 0) {
-      preview.textContent = money(price / qty);
-      formula.textContent = `${money(price)} ÷ ${qty.toLocaleString("es-CL")} ${unitInput.value} = costo por ${unitInput.value}`;
+      const landedTotal=price+shipping;
+      preview.textContent = money(landedTotal / qty);
+      formula.textContent = `(${money(price)} compra + ${money(shipping)} envío) ÷ ${qty.toLocaleString("es-CL")} ${unitInput.value} = costo por ${unitInput.value}`;
     } else {
       preview.textContent = money(0);
       formula.textContent = "Ingresa el contenido y el precio para calcularlo automáticamente.";
     }
   }
-  [quantityInput,priceInput,unitInput].forEach(input => input.addEventListener("input",updatePreview));
+  [quantityInput,priceInput,shippingInput,unitInput].forEach(input => input.addEventListener("input",updatePreview));
   function renderSupplies() {
     const term = (search.value || "").trim().toLocaleLowerCase("es-CL");
     const visible = supplies.filter(item => [item.name,item.category,item.provider,item.format].join(" ").toLocaleLowerCase("es-CL").includes(term));
@@ -69,7 +71,7 @@
         const cells = [
           `<strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.category)}${item.notes ? " · " + escapeHtml(item.notes) : ""}</small>`,
           `${escapeHtml(item.format)}<small>${Number(item.quantity).toLocaleString("es-CL")} ${escapeHtml(item.unit)}</small>`,
-          money(item.price),
+          `${money(item.price)}<small>Envío: ${money(item.shipping||0)}</small>`,
           `<strong>${money(item.unitCost)}</strong><small>por ${escapeHtml(item.unit)}</small>`,
           escapeHtml(item.provider || "—"),
           `<div class="supply-row-actions"><button class="edit-supply" type="button" data-edit="${item.id}" aria-label="Editar ${escapeHtml(item.name)}">Editar</button><button class="delete-supply" type="button" data-delete="${item.id}" aria-label="Eliminar ${escapeHtml(item.name)}">Eliminar</button></div>`
@@ -105,6 +107,7 @@
     quantityInput.value=item.quantity??"";
     unitInput.value=item.unit||"unidad(es)";
     priceInput.value=item.price??"";
+    shippingInput.value=item.shipping??0;
     notesInput.value=item.notes||"";
     supplySubmitButton.textContent="Guardar cambios";
     cancelSupplyEdit.hidden=false;
@@ -114,11 +117,11 @@
   }
   form.addEventListener("submit", event => {
     event.preventDefault();
-    const quantity=Number(quantityInput.value),price=Number(priceInput.value);
+    const quantity=Number(quantityInput.value),price=Number(priceInput.value),shipping=Math.max(0,Number(shippingInput.value)||0);
     if(!nameInput.value.trim()||!formatInput.value.trim()||quantity<=0||price<=0)return;
     const values={
       name:nameInput.value.trim(),category:categoryInput.value,provider:providerInput.value.trim(),
-      format:formatInput.value.trim(),quantity,unit:unitInput.value,price,unitCost:price/quantity,
+      format:formatInput.value.trim(),quantity,unit:unitInput.value,price,shipping,unitCost:(price+shipping)/quantity,
       notes:notesInput.value.trim()
     };
     if(editingSupplyId){
