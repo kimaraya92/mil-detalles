@@ -24,6 +24,7 @@
         <button class="nav-link active" data-section="inicio"><span class="nav-icon">⌂</span>Inicio</button>
         <button class="nav-link" data-section="insumos"><span class="nav-icon">◇</span>Insumos</button>
         <button class="nav-link" data-section="productos"><span class="nav-icon">✿</span>Productos</button>
+        <button class="nav-link" data-section="empaques"><span class="nav-icon">▣</span>Empaques</button>
         <button class="nav-link" data-section="costos"><span class="nav-icon">▦</span>Calculadora de costos</button>
         <button class="nav-link" data-section="catalogo"><span class="nav-icon">▧</span>Catálogo</button>
         <button class="nav-link" data-section="pedidos"><span class="nav-icon">▤</span>Pedidos</button>
@@ -152,6 +153,7 @@
                 <div class="materials-total"><span>Costo de materiales por producto</span><strong id="productCostPreview">$0</strong></div>
                 <p id="materialsHelp" class="materials-help">Primero registra insumos en el módulo Insumos para poder asociarlos a tus productos.</p>
               </div>
+              <label class="full-field">Empaque asignado<select id="productPackaging"><option value="">Sin empaque</option></select><small id="productPackagingCost">Costo de empaque: $0</small></label>
               <label>Tiempo de elaboración (minutos)<input id="productMinutes" type="number" min="0" step="1" placeholder="Ej. 30"></label>
               <label>Precio de venta (opcional)<input id="productSalePrice" type="number" min="0" step="1" placeholder="Ej. 8990"></label>
               <div class="form-actions full-field"><button class="button button-primary" type="submit">＋ Guardar producto</button><button class="button button-quiet" type="reset">Limpiar</button></div>
@@ -163,7 +165,18 @@
             <p class="storage-note">Los productos se guardan en este navegador. El costo mostrado considera los materiales registrados; la mano de obra y otros gastos se incorporarán en la calculadora de costos.</p>
           </div>
         </section>
-        <section class="page-section placeholder-section" id="section-costos">
+        <section class="page-section placeholder-section" id="section-empaques">
+<div class="module-header"><span class="module-icon pink">▣</span><div><span class="eyebrow">COSTEO DE PRESENTACIONES</span><h1>Empaques</h1><p>Calcula cuánto cuesta fabricar cada empaque y reutilízalo en tus productos.</p></div></div>
+<div class="panel product-form-panel"><div class="panel-heading"><div><span class="eyebrow">NUEVO EMPAQUE</span><h2>Crear ficha de empaque</h2></div></div>
+<form id="packagingForm" class="product-form">
+<label>Nombre del empaque *<input id="packagingName" required maxlength="90" placeholder="Ej. Bolsa de regalo mediana"></label>
+<label>Unidades obtenidas *<input id="packagingYield" type="number" min="1" step="1" value="1" required><small>Cuántos empaques puedes fabricar con los materiales indicados.</small></label>
+<label class="full-field">Descripción<textarea id="packagingDescription" rows="2" maxlength="220" placeholder="Medidas, características u observaciones."></textarea></label>
+<div class="materials-area full-field"><div class="materials-heading"><div><strong>Materiales del empaque</strong><small>Indica la cantidad total utilizada para fabricar las unidades señaladas.</small></div><button class="button button-quiet" id="addPackagingMaterial" type="button">＋ Agregar material</button></div><div id="packagingMaterials" class="product-materials"></div><div class="materials-total"><span>Costo total de materiales</span><strong id="packagingTotalCost">$0</strong></div><div class="materials-total"><span>Costo por unidad de empaque</span><strong id="packagingUnitCost">$0</strong></div></div>
+<div class="form-actions full-field"><button class="button button-primary" type="submit">＋ Guardar empaque</button><button class="button button-quiet" type="reset">Limpiar</button></div></form></div>
+<div class="panel product-list-panel"><div class="list-heading"><div><span class="eyebrow">EMPAQUES GUARDADOS</span><h2>Mis empaques</h2></div><input id="packagingSearch" class="search-input" type="search" placeholder="Buscar empaque..."></div><div class="table-wrap"><table class="supply-table"><thead><tr><th>Empaque</th><th>Materiales</th><th>Unidades obtenidas</th><th>Costo total</th><th>Costo unitario</th><th></th></tr></thead><tbody id="packagingTableBody"><tr><td colspan="6" class="table-empty">Aún no has creado empaques.</td></tr></tbody></table></div></div>
+</section>
+<section class="page-section placeholder-section" id="section-costos">
           <div class="module-header"><span class="module-icon violet">▦</span><div><span class="eyebrow">PRECIO Y RENTABILIDAD</span><h1>Calculadora de costos</h1><p>Calcula el costo real de elaboración y define un precio de venta rentable.</p></div></div>
           <div class="panel calculator-panel">
             <div class="panel-heading"><div><span class="eyebrow">1 · PRODUCTO</span><h2>¿Qué producto quieres calcular?</h2></div></div>
