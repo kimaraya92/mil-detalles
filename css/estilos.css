@@ -222,3 +222,7 @@ button{font:inherit;cursor:pointer}
 
 /* Edición de insumos */
 .supply-row-actions{display:flex;gap:6px;flex-wrap:wrap}.edit-supply{border:0;background:#eaf8f6;color:#27877f;border-radius:8px;padding:7px 10px;font-size:10px;cursor:pointer}.edit-supply:hover{background:#d9f1ed}
+
+/* Rendimiento por material y módulo de empaques */
+.product-material-row{grid-template-columns:minmax(0,2fr) minmax(90px,1fr) minmax(100px,1fr) auto}
+@media(max-width:720px){.product-material-row{grid-template-columns:1fr 1fr}.product-material-row label:first-child{grid-column:1/-1}.product-material-row .remove-material{grid-column:1/-1}}
