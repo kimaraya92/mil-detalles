@@ -759,14 +759,25 @@
   const BACKUP_KEYS=["milDetalles.insumos.v1","milDetalles.productos.v1","milDetalles.empaques.v1","milDetalles.pedidos.v1","milDetalles.configuracion.v1","milDetalles.folioPedidos.v1","milDetalles.numeroBoletas.v1"];
   const backupStatus=document.getElementById("backupStatus");
   document.getElementById("exportBackup").addEventListener("click",()=>{
-    const data={app:"MIL DETALLES",formatVersion:1,exportedAt:new Date().toISOString(),data:{}};
-    BACKUP_KEYS.forEach(key=>{const value=localStorage.getItem(key);if(value!==null)data.data[key]=value;});
-    queueCloudBackup();
-    const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
-    const url=URL.createObjectURL(blob);const link=document.createElement("a");
-    link.href=url;link.download="respaldo-mil-detalles-"+new Date().toISOString().slice(0,10)+".json";
-    document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
-    backupStatus.textContent="Respaldo descargado. Guárdalo en un lugar seguro.";
+    try{
+      const data={app:"MIL DETALLES",formatVersion:1,exportedAt:new Date().toISOString(),data:{}};
+      BACKUP_KEYS.forEach(key=>{const value=localStorage.getItem(key);if(value!==null)data.data[key]=value;});
+      queueCloudBackup();
+      const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json;charset=utf-8"});
+      const url=URL.createObjectURL(blob);
+      const link=document.createElement("a");
+      link.href=url;
+      link.download="respaldo-mil-detalles-"+new Date().toISOString().slice(0,10)+".json";
+      link.style.display="none";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      // Chrome necesita conservar la URL del archivo durante el inicio de la descarga.
+      setTimeout(()=>URL.revokeObjectURL(url),60000);
+      backupStatus.textContent="Se preparó el respaldo. Revisa las descargas de Chrome (Ctrl + J).";
+    }catch(error){
+      backupStatus.textContent="No se pudo generar el respaldo: "+(error&&error.message?error.message:"error desconocido");
+    }
   });
   const backupFile=document.getElementById("backupFile");
   document.getElementById("importBackup").addEventListener("click",()=>backupFile.click());
