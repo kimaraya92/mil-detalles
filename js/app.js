@@ -225,7 +225,7 @@
     productPreview.textContent=productMoney(total);
     const assignedPackaging=packagings.find(item=>item.id===document.getElementById("productPackaging").value);
     document.getElementById("productPackagingCost").textContent="Costo de empaque: "+productMoney(assignedPackaging?assignedPackaging.unitCost:0);
-    updatePresentationCosts(total+labelCost+(assignedPackaging?Number(assignedPackaging.unitCost)||0:0));
+    if(typeof updatePresentationCosts==="function")updatePresentationCosts(total+labelCost+(assignedPackaging?Number(assignedPackaging.unitCost)||0:0));
     productHelp.textContent=currentSupplies().length?"El costo se calcula usando el costo unitario de cada insumo.":"Primero registra insumos en el módulo Insumos para poder asociarlos a tus productos.";
   }
   function renderProducts(){
