@@ -120,22 +120,39 @@
     form.scrollIntoView({behavior:"smooth",block:"start"});
     nameInput.focus({preventScroll:true});
   }
+  const supplyFormStatus=document.createElement("p");
+  supplyFormStatus.id="supplyFormStatus";
+  supplyFormStatus.setAttribute("role","status");
+  supplyFormStatus.style.cssText="margin:10px 0 0;font-size:13px;color:#7b285d;";
+  form.querySelector(".form-actions").insertAdjacentElement("afterend",supplyFormStatus);
+  form.addEventListener("input",()=>{supplyFormStatus.textContent="";});
   form.addEventListener("submit", event => {
     event.preventDefault();
     const quantity=Number(quantityInput.value),price=Number(priceInput.value),shipping=Math.max(0,Number(shippingInput.value)||0),usageYield=Number(usageYieldInput.value);
-    if(!nameInput.value.trim()||!formatInput.value.trim()||quantity<=0||price<=0||usageYield<=0)return;
+    if(!nameInput.value.trim()||!formatInput.value.trim()||!Number.isFinite(quantity)||quantity<=0||!Number.isFinite(price)||price<=0||!Number.isFinite(usageYield)||usageYield<=0){
+      supplyFormStatus.textContent="Revisa los campos obligatorios: nombre, formato, contenido, unidades de uso y precio. Todos deben tener valores mayores que cero.";
+      return;
+    }
     const values={
       name:nameInput.value.trim(),category:categoryInput.value,provider:providerInput.value.trim(),
       format:formatInput.value.trim(),quantity,purchaseUnit:unitInput.value,usageYield,usageUnit:usageUnitInput.value,unit:usageUnitInput.value,price,shipping,unitCost:(price+shipping)/(quantity*usageYield),
       notes:notesInput.value.trim()
     };
-    if(editingSupplyId){
-      const index=supplies.findIndex(item=>item.id===editingSupplyId);
-      if(index>=0)supplies[index]={...supplies[index],...values,updatedAt:new Date().toISOString()};
-    }else{
-      supplies.push({...values,id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())),createdAt:new Date().toISOString()});
+    try{
+      if(editingSupplyId){
+        const index=supplies.findIndex(item=>item.id===editingSupplyId);
+        if(index>=0)supplies[index]={...supplies[index],...values,updatedAt:new Date().toISOString()};
+      }else{
+        supplies.push({...values,id:(window.crypto&&window.crypto.randomUUID?window.crypto.randomUUID():String(Date.now())),createdAt:new Date().toISOString()});
+      }
+      saveSupplies();
+      renderSupplies();
+      stopSupplyEdit();
+      supplyFormStatus.textContent="Insumo guardado correctamente.";
+      nameInput.focus();
+    }catch(error){
+      supplyFormStatus.textContent="No se pudo guardar en este navegador. "+(error&&error.message?error.message:"Comprueba el almacenamiento del navegador.");
     }
-    saveSupplies();renderSupplies();stopSupplyEdit();nameInput.focus();
   });
   form.addEventListener("reset",()=>setTimeout(()=>{if(editingSupplyId)stopSupplyEdit(false);updatePreview();},0));
   cancelSupplyEdit.addEventListener("click",()=>stopSupplyEdit());
