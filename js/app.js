@@ -28,6 +28,8 @@
   const formatInput = document.getElementById("supplyFormat");
   const quantityInput = document.getElementById("supplyQuantity");
   const unitInput = document.getElementById("supplyUnit");
+  const usageYieldInput = document.getElementById("supplyUsageYield");
+  const usageUnitInput = document.getElementById("supplyUsageUnit");
   const priceInput = document.getElementById("supplyPrice");
   const shippingInput = document.getElementById("supplyShipping");
   const notesInput = document.getElementById("supplyNotes");
@@ -45,17 +47,18 @@
   function saveSupplies() { localStorage.setItem(STORAGE_KEY, JSON.stringify(supplies)); queueCloudBackup(); }
   function money(value) { return new Intl.NumberFormat("es-CL",{style:"currency",currency:"CLP",maximumFractionDigits:2}).format(value); }
   function updatePreview() {
-    const qty = Number(quantityInput.value), price = Number(priceInput.value), shipping = Math.max(0,Number(shippingInput.value)||0);
-    if (qty > 0 && price > 0) {
-      const landedTotal=price+shipping;
-      preview.textContent = money(landedTotal / qty);
-      formula.textContent = `(${money(price)} compra + ${money(shipping)} envío) ÷ ${qty.toLocaleString("es-CL")} ${unitInput.value} = costo por ${unitInput.value}`;
+    const qty = Number(quantityInput.value), price = Number(priceInput.value), shipping = Math.max(0,Number(shippingInput.value)||0), usageYield=Math.max(0,Number(usageYieldInput.value)||0);
+    if (qty > 0 && price > 0 && usageYield > 0) {
+      const landedTotal=price+shipping, totalUsageUnits=qty*usageYield;
+      preview.textContent = money(landedTotal / totalUsageUnits);
+      formula.textContent = `(${money(price)} compra + ${money(shipping)} envío) ÷ ${qty.toLocaleString("es-CL")} ${unitInput.value} × ${usageYield.toLocaleString("es-CL")} ${usageUnitInput.value} = costo por ${usageUnitInput.value}`;
     } else {
       preview.textContent = money(0);
       formula.textContent = "Ingresa el contenido y el precio para calcularlo automáticamente.";
     }
   }
-  [quantityInput,priceInput,shippingInput,unitInput].forEach(input => input.addEventListener("input",updatePreview));
+  [quantityInput,priceInput,shippingInput,unitInput,usageYieldInput,usageUnitInput].forEach(input => input.addEventListener("input",updatePreview));
+  usageUnitInput.addEventListener("change",updatePreview);
   function renderSupplies() {
     const term = (search.value || "").trim().toLocaleLowerCase("es-CL");
     const visible = supplies.filter(item => [item.name,item.category,item.provider,item.format].join(" ").toLocaleLowerCase("es-CL").includes(term));
@@ -105,7 +108,9 @@
     providerInput.value=item.provider||"";
     formatInput.value=item.format||"";
     quantityInput.value=item.quantity??"";
-    unitInput.value=item.unit||"unidad(es)";
+    unitInput.value=item.purchaseUnit||item.unit||"unidad(es)";
+    usageYieldInput.value=item.usageYield??1;
+    usageUnitInput.value=item.usageUnit||item.unit||"unidad(es)";
     priceInput.value=item.price??"";
     shippingInput.value=item.shipping??0;
     notesInput.value=item.notes||"";
@@ -117,11 +122,11 @@
   }
   form.addEventListener("submit", event => {
     event.preventDefault();
-    const quantity=Number(quantityInput.value),price=Number(priceInput.value),shipping=Math.max(0,Number(shippingInput.value)||0);
-    if(!nameInput.value.trim()||!formatInput.value.trim()||quantity<=0||price<=0)return;
+    const quantity=Number(quantityInput.value),price=Number(priceInput.value),shipping=Math.max(0,Number(shippingInput.value)||0),usageYield=Number(usageYieldInput.value);
+    if(!nameInput.value.trim()||!formatInput.value.trim()||quantity<=0||price<=0||usageYield<=0)return;
     const values={
       name:nameInput.value.trim(),category:categoryInput.value,provider:providerInput.value.trim(),
-      format:formatInput.value.trim(),quantity,unit:unitInput.value,price,shipping,unitCost:(price+shipping)/quantity,
+      format:formatInput.value.trim(),quantity,purchaseUnit:unitInput.value,usageYield,usageUnit:usageUnitInput.value,unit:usageUnitInput.value,price,shipping,unitCost:(price+shipping)/(quantity*usageYield),
       notes:notesInput.value.trim()
     };
     if(editingSupplyId){
