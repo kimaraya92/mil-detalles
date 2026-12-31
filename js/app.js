@@ -699,7 +699,7 @@
   let cloudBackupTimer=null;
   let cloudBackupBusy=false;
   let cloudBackupPending=false;
-  function driveConnection(){return {url:(localStorage.getItem(DRIVE_URL_KEY)||"").trim(),token:(localStorage.getItem(DRIVE_TOKEN_KEY)||"").trim()};}
+  function driveConnection(){return {url:(localStorage.getItem("milDetalles.driveUrl.v1")||"").trim(),token:(localStorage.getItem("milDetalles.driveToken.v1")||"").trim()};}
   function queueCloudBackup(){
     const connection=driveConnection();
     if(!connection.url||!connection.token)return;
